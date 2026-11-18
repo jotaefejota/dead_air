@@ -161,51 +161,51 @@ Seven sequential milestones, each producing a verifiable result, build toward a 
     - Run `npm run test`; all unit and property tests must pass. Run `npx eslint src/engine/` and confirm zero violations of the import boundary rule.
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 3. Minimal playable browser experience with text input and placeholder dialogue
-  - [ ] 3.1 Create `chapter-01.json` with placeholder content
+- [x] 3. Minimal playable browser experience with text input and placeholder dialogue
+  - [x] 3.1 Create `chapter-01.json` with placeholder content
     - Create `src/content/chapter-01.json` matching the `Chapter_Definition` schema from the design.
     - Include at least one `DialogueNode`, three `ChoiceNode`s, one `ConvergenceNode`, and two `EndingNode`s.
     - Use placeholder transmission ids (e.g. `"tx-placeholder-1"`) — no audio files yet.
     - Ensure `validateChapter` returns an empty array for this file.
     - _Requirements: 2.1, 2.2_
 
-  - [ ] 3.2 Create a stub `PlaybackController` that skips playback
+  - [x] 3.2 Create a stub `PlaybackController` that skips playback
     - Create `src/ui/playback/PlaybackController.ts`.
     - In this milestone the controller receives `transmissionsToPlay: string[]` and immediately calls its `onComplete` callback — no `AudioSystem` involvement yet.
     - Export a typed class with a `drain(ids: string[], onComplete: () => void): void` method.
     - _Requirements: 4.6_
 
-  - [ ] 3.3 Implement `useGameSession` custom hook (text mode only)
+  - [x] 3.3 Implement `useGameSession` custom hook (text mode only)
     - Create `src/ui/hooks/useGameSession.ts`.
     - Hold state: `phase` (`'start' | 'mic-prompt' | 'playing' | 'end'`), `sessionState`, `inputMode` (`'text'` only for this milestone), `pttPhase` (`'idle'`), `isPlaying`, `recoveryMessage`.
     - Wire `createSession`, `classifyAndAdvance`, `advanceAuto`, and the stub `PlaybackController`.
     - Expose: `startSession()`, `submitResponse(text: string)`, computed `currentNode`.
     - _Requirements: 9.1, 9.2, 9.3, 9.4_
 
-  - [ ] 3.4 Implement `StartScreen` component
+  - [x] 3.4 Implement `StartScreen` component
     - Create `src/ui/components/StartScreen.tsx`.
     - Renders a "Begin" button; on click calls `useGameSession.startSession()` which transitions `phase` to `'mic-prompt'` (and in this milestone immediately transitions to `'playing'` since mic prompt is not yet functional).
     - _Requirements: 9.1_
 
-  - [ ] 3.5 Implement `TextInputFallback` component
+  - [x] 3.5 Implement `TextInputFallback` component
     - Create `src/ui/components/TextInputFallback.tsx`.
     - Text field + submit button; on submit calls `useGameSession.submitResponse(text)` and clears the field.
     - Disabled while `isPlaying` is true or `sessionState.complete` is true.
     - _Requirements: 7.1, 7.2, 7.3, 7.4_
 
-  - [ ] 3.6 Implement `EndScreen` component
+  - [x] 3.6 Implement `EndScreen` component
     - Create `src/ui/components/EndScreen.tsx`.
     - Displays a closing message and a "Play again" button; on click calls `useGameSession.startSession()` to reset the session.
     - _Requirements: 9.3, 9.4_
 
-  - [ ] 3.7 Implement `App.tsx` and wire all milestone-3 components
+  - [x] 3.7 Implement `App.tsx` and wire all milestone-3 components
     - Create `src/ui/components/App.tsx`.
     - Conditionally renders `StartScreen`, `TextInputFallback`, or `EndScreen` based on `phase` and `sessionState.complete`.
     - Import `chapter-01.json` and pass it to `useGameSession`.
     - Mount the app in `src/main.tsx`.
     - _Requirements: 1.1, 9.1, 9.2, 9.3_
 
-  - [ ] 3.8 Checkpoint — text-only playable build
+  - [x] 3.8 Checkpoint — text-only playable build
     - Run `npm run build` and open the production preview. Confirm: start screen appears, clicking Begin shows the text input, submitting responses advances through dialogue nodes and choice nodes, and reaching any EndingNode shows the end screen. Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 4. Audio playback, transmission sequencing and radio effects

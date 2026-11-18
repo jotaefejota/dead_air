@@ -1,0 +1,158 @@
+{
+  "id": "chapter-01-dead-frequency",
+  "startNodeId": "opening-transmission",
+  "nodes": {
+    "opening-transmission": {
+      "id": "opening-transmission",
+      "kind": "dialogue",
+      "transmissions": [
+        "tx-01-static-clears-a-lonely-voice-says-this-is-station-nine",
+        "tx-02-the-voice-asks-if-anyone-is-listening-from-the-old-road"
+      ],
+      "nextNodeId": "choice-answer-the-call"
+    },
+    "choice-answer-the-call": {
+      "id": "choice-answer-the-call",
+      "kind": "choice",
+      "promptTransmissionId": "tx-03-a-wind-chime-sounds-the-voice-asks-will-you-answer",
+      "branches": [
+        {
+          "intents": [
+            {
+              "label": "answer",
+              "keywords": ["answer", "yes", "hello", "respond", "talk"]
+            }
+          ],
+          "targetNodeId": "answering-path",
+          "confirmationTransmissionId": "tx-04-the-radio-clicks-on-and-the-voice-thanks-you"
+        },
+        {
+          "intents": [
+            {
+              "label": "listen",
+              "keywords": ["listen", "wait", "quiet", "silent", "hear"]
+            }
+          ],
+          "targetNodeId": "listening-path",
+          "confirmationTransmissionId": "tx-05-you-keep-silent-and-hear-a-second-breath-on-the-line"
+        }
+      ],
+      "defaultBranch": {
+        "targetNodeId": "listening-path",
+        "clarificationTransmissionId": "tx-06-the-voice-says-ill-take-that-as-listening"
+      }
+    },
+    "answering-path": {
+      "id": "answering-path",
+      "kind": "dialogue",
+      "transmissions": [
+        "tx-07-the-voice-says-the-road-is-gone-but-the-lights-still-wait"
+      ],
+      "nextNodeId": "shared-signal"
+    },
+    "listening-path": {
+      "id": "listening-path",
+      "kind": "dialogue",
+      "transmissions": [
+        "tx-08-in-the-static-you-hear-footsteps-stopping-outside-an-empty-booth"
+      ],
+      "nextNodeId": "shared-signal"
+    },
+    "shared-signal": {
+      "id": "shared-signal",
+      "kind": "convergence",
+      "transmissions": [
+        "tx-09-the-signal-strengthens-and-a-distant-weather-bell-rings-once"
+      ],
+      "nextNodeId": "choice-send-a-message"
+    },
+    "choice-send-a-message": {
+      "id": "choice-send-a-message",
+      "kind": "choice",
+      "promptTransmissionId": "tx-10-the-voice-asks-should-i-tell-them-you-are-here",
+      "branches": [
+        {
+          "intents": [
+            {
+              "label": "send",
+              "keywords": ["send", "tell", "announce", "broadcast", "yes"]
+            }
+          ],
+          "targetNodeId": "message-sent",
+          "confirmationTransmissionId": "tx-11-a-red-light-wakes-on-the-far-hill"
+        },
+        {
+          "intents": [
+            {
+              "label": "withhold",
+              "keywords": ["no", "dont", "don't", "hide", "wait"]
+            }
+          ],
+          "targetNodeId": "message-withheld",
+          "confirmationTransmissionId": "tx-12-the-voice-lowers-to-a-whisper-and-keeps-your-name"
+        }
+      ],
+      "defaultBranch": {
+        "targetNodeId": "message-withheld",
+        "clarificationTransmissionId": "tx-13-the-voice-says-i-will-keep-the-channel-small"
+      }
+    },
+    "message-sent": {
+      "id": "message-sent",
+      "kind": "dialogue",
+      "transmissions": [
+        "tx-14-someone-answers-with-three-soft-clicks-from-beyond-the-rain"
+      ],
+      "nextNodeId": "final-call"
+    },
+    "message-withheld": {
+      "id": "message-withheld",
+      "kind": "dialogue",
+      "transmissions": [
+        "tx-15-the-radio-hums-as-if-it-is-trying-to-remember-a-song"
+      ],
+      "nextNodeId": "final-call"
+    },
+    "final-call": {
+      "id": "final-call",
+      "kind": "choice",
+      "promptTransmissionId": "tx-16-the-voice-says-dawn-is-near-will-you-keep-the-radio-on",
+      "branches": [
+        {
+          "intents": [
+            {
+              "label": "keep-on",
+              "keywords": ["on", "keep", "stay", "wait", "listen"]
+            }
+          ],
+          "targetNodeId": "ending-open-channel",
+          "confirmationTransmissionId": "tx-17-the-dial-warms-under-your-hand"
+        },
+        {
+          "intents": [
+            {
+              "label": "sign-off",
+              "keywords": ["off", "goodbye", "leave", "go", "end"]
+            }
+          ],
+          "targetNodeId": "ending-quiet-road",
+          "confirmationTransmissionId": "tx-18-the-voice-says-goodnight-like-it-knows-you"
+        }
+      ],
+      "defaultBranch": {
+        "targetNodeId": "ending-open-channel",
+        "clarificationTransmissionId": "tx-19-the-voice-says-then-we-will-listen-together"
+      }
+    },
+    "ending-open-channel": {
+      "id": "ending-open-channel",
+      "kind": "ending",
+      "transmissionId": "tx-20-at-sunrise-the-static-fades-but-one-small-light-stays-on"
+    },
+    "ending-quiet-road": {
+      "id": "ending-quiet-road",
+      "kind": "ending",
+      "transmissionId": "tx-21-you-switch-off-the-radio-and-hear-one-last-click-from-the-road"
+    }
+  }
+}

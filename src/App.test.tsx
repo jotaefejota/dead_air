@@ -1,0 +1,65 @@
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, describe, expect, it } from 'vitest'
+import App from './App'
+
+let container: HTMLDivElement | undefined
+let root: Root | undefined
+
+function renderApp() {
+  container = document.createElement('div')
+  document.body.append(container)
+  root = createRoot(container)
+  act(() => root?.render(<App />))
+}
+
+function submitResponse(response: string) {
+  const input = container?.querySelector('input') as HTMLInputElement
+  const form = container?.querySelector('form') as HTMLFormElement
+  const valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
+
+  act(() => {
+    valueSetter?.call(input, response)
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  act(() => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })))
+}
+
+afterEach(() => {
+  act(() => root?.unmount())
+  container?.remove()
+  root = undefined
+  container = undefined
+})
+
+describe('App milestone-three flow', () => {
+  it('starts a session, progresses through all choices, and replays after the open-channel ending', () => {
+    renderApp()
+    expect(container?.textContent).toContain('Dead Air')
+    expect(container?.querySelector('button')?.textContent).toBe('Begin')
+
+    act(() => (container?.querySelector('button') as HTMLButtonElement).click())
+    expect(container?.textContent).toContain('Will You Answer')
+
+    submitResponse('answer')
+    submitResponse('send')
+    submitResponse('keep the radio on')
+
+    expect(container?.textContent).toContain('Transmission ended')
+    expect(container?.textContent).toContain('The signal has gone quiet')
+
+    act(() => (container?.querySelector('button') as HTMLButtonElement).click())
+    expect(container?.textContent).toContain('Will You Answer')
+  })
+
+  it('reaches the quiet-road ending through the alternate choices', () => {
+    renderApp()
+    act(() => (container?.querySelector('button') as HTMLButtonElement).click())
+
+    submitResponse('listen')
+    submitResponse('no')
+    submitResponse('goodbye')
+
+    expect(container?.textContent).toContain('Transmission ended')
+  })
+})
