@@ -6,42 +6,42 @@ Seven sequential milestones, each producing a verifiable result, build toward a 
 
 ## Tasks
 
-- [ ] 1. Project setup and development tooling
-  - [ ] 1.1 Scaffold Vite + React + TypeScript project
+- [x] 1. Project setup and development tooling
+  - [x] 1.1 Scaffold Vite + React + TypeScript project
     - Run `npm create vite@latest` with the `react-ts` template inside `dev/`.
     - Confirm `vite.config.ts`, `tsconfig.json`, and `tsconfig.node.json` are generated.
     - _Requirements: 1.1, 1.2_
 
-  - [ ] 1.2 Create the full source directory layout
+  - [x] 1.2 Create the full source directory layout
     - Create all directories specified in the design's Project Directory Layout section: `src/engine/`, `src/content/`, `src/audio/`, `src/speech/`, `src/hal/`, `src/ui/components/`, `src/ui/hooks/`, `src/ui/playback/`, `public/audio/`.
     - Add a `.gitkeep` in each empty directory so they are tracked by git.
     - _Requirements: 1.1_
 
-  - [ ] 1.3 Configure ESLint with an import boundary rule for the engine
+  - [x] 1.3 Configure ESLint with an import boundary rule for the engine
     - Install `eslint`, `@typescript-eslint/eslint-plugin`, and `eslint-plugin-import`.
     - Add a rule that forbids any file under `src/engine/` from importing `react`, any `react-dom` package, or any path that resolves to a browser-only API (e.g. `window`, `document`).
     - Verify the rule fires on a deliberately bad import in a throwaway test file, then remove the throwaway file.
     - _Requirements: 3.6_
 
-  - [ ] 1.4 Install and configure Vitest
+  - [x] 1.4 Install and configure Vitest
     - Install `vitest` and `@vitest/coverage-v8`.
     - Add a `test` script in `package.json` (`vitest --run`) and a `coverage` script.
     - Create `vitest.config.ts` with `environment: 'jsdom'` for the UI tests and an `exclude` pattern for Playwright specs.
     - _Requirements: 1.4_
 
-  - [ ] 1.5 Install fast-check for property-based tests
+  - [x] 1.5 Install fast-check for property-based tests
     - Install `fast-check` and `@fast-check/vitest`.
     - Add a smoke property test (`fc.property(fc.integer(), n => n === n)`) in `src/engine/__tests__/smoke.property.test.ts` to confirm the setup compiles and passes.
     - Delete the smoke test after confirming it passes.
     - _Requirements: 1.4_
 
-  - [ ] 1.6 Install and configure Playwright
+  - [x] 1.6 Install and configure Playwright
     - Install `@playwright/test` and run `npx playwright install chromium`.
     - Create `playwright.config.ts` pointing at `http://localhost:4173` (Vite preview port) with a single Chromium project.
     - Add an `e2e` script in `package.json` (`playwright test`).
     - _Requirements: 1.4_
 
-  - [ ] 1.7 Checkpoint — tooling baseline
+  - [x] 1.7 Checkpoint — tooling baseline
     - Confirm `npm run test` exits 0 (zero tests = zero failures), `npm run build` exits 0, and `npx eslint src/` exits 0.
     - Ensure all tests pass, ask the user if questions arise.
 
