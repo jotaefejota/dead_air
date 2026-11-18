@@ -157,7 +157,7 @@ Seven sequential milestones, each producing a verifiable result, build toward a 
     - **Validates: Requirements 3.5, 3.11**
     - _Requirements: 3.5, 3.11_
 
-  - [x] 2.17 Checkpoint — engine milestone complete
+  - [ ] 2.17 Checkpoint — engine milestone complete
     - Run `npm run test`; all unit and property tests must pass. Run `npx eslint src/engine/` and confirm zero violations of the import boundary rule.
     - Ensure all tests pass, ask the user if questions arise.
 
