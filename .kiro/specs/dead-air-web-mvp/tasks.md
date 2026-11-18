@@ -45,24 +45,24 @@ Seven sequential milestones, each producing a verifiable result, build toward a 
     - Confirm `npm run test` exits 0 (zero tests = zero failures), `npm run build` exits 0, and `npx eslint src/` exits 0.
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 2. Narrative engine, graph validation, intent classification and tests
-  - [ ] 2.1 Define all TypeScript interfaces and types for the Narrative Engine
+- [x] 2. Narrative engine, graph validation, intent classification and tests
+  - [x] 2.1 Define all TypeScript interfaces and types for the Narrative Engine
     - Create `src/engine/types.ts` exporting: `DialogueNode`, `ChoiceNode`, `ConvergenceNode`, `EndingNode`, `NarrativeNode`, `NodeId`, `Intent`, `IntentDefinition`, `Branch`, `DefaultBranch`, `IntentClassifier`, `Chapter` (aliased to `Chapter_Definition`), `Chapter_Definition`, `SessionState`, `AdvanceResult`.
     - Match every field exactly to the shapes specified in the design document's Components and Interfaces section.
     - _Requirements: 2.1, 2.2, 2.7, 3.1, 3.7_
 
-  - [ ] 2.2 Implement the keyword `IntentClassifier` in `classifiers.ts`
+  - [x] 2.2 Implement the keyword `IntentClassifier` in `classifiers.ts`
     - Create `src/engine/classifiers.ts` exporting `keywordClassifier: IntentClassifier`.
     - Normalise the input (`.toLowerCase().trim()`), then iterate over the provided `IntentDefinition[]` in order; return the first `IntentDefinition.label` whose `keywords` array contains a word that appears in the normalised response (whole-word substring match is acceptable for MVP). Return `null` if no keyword matches.
     - The function must be stateless and deterministic (Requirements 3.8, 6 — Property 7).
     - _Requirements: 3.7, 3.8, 3.10_
 
-  - [ ] 2.3 Implement `createSession`
+  - [x] 2.3 Implement `createSession`
     - Create `src/engine/narrativeEngine.ts` and implement `createSession(chapter, seed?)`.
     - Returned `SessionState`: `currentNodeId === chapter.startNodeId`, `branchHistory: []`, `complete: false`, `seed` equals the provided value or `Date.now()`.
     - _Requirements: 2.3, 9.2_
 
-  - [ ] 2.4 Implement `validateChapter`
+  - [x] 2.4 Implement `validateChapter`
     - Add `validateChapter(chapter: Chapter_Definition): string[]` to `narrativeEngine.ts`.
     - Detect and report all four error categories:
       1. `startNodeId` not present in `nodes`.
@@ -72,7 +72,7 @@ Seven sequential milestones, each producing a verifiable result, build toward a 
     - Return an empty array for a structurally valid chapter.
     - _Requirements: 2.1, 3.5, 3.11_
 
-  - [ ] 2.5 Implement `classifyAndAdvance`
+  - [x] 2.5 Implement `classifyAndAdvance`
     - Add `classifyAndAdvance(response, session, chapter, classifier?)` to `narrativeEngine.ts`.
     - Default `classifier` to `keywordClassifier`.
     - On match: return `AdvanceResult` with the matched Branch's `targetNodeId` as `nextNode`, include `confirmationTransmissionId` in `transmissionsToPlay` if present, update `branchHistory`, advance `currentNodeId`.
@@ -81,14 +81,14 @@ Seven sequential milestones, each producing a verifiable result, build toward a 
     - Must be a pure function (no side effects, no I/O).
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.11_
 
-  - [ ] 2.6 Implement `advanceAuto`
+  - [x] 2.6 Implement `advanceAuto`
     - Add `advanceAuto(session, chapter)` to `narrativeEngine.ts`.
     - Works on `DialogueNode` and `ConvergenceNode`: return `nextNodeId` as `nextNode.id` and all `transmissions` ids in `transmissionsToPlay`.
     - For nodes with a `variations` array, select the variation list at index `session.seed % variations.length` instead of the base `transmissions`.
     - If the resolved `nextNode` has `kind === 'ending'`, set `complete: true`.
     - _Requirements: 2.3, 2.7_
 
-  - [ ] 2.7 Write Vitest unit tests for the Narrative Engine
+  - [x] 2.7 Write Vitest unit tests for the Narrative Engine
     - Create `src/engine/__tests__/narrativeEngine.test.ts`.
     - Cover all cases listed in the design's Unit Tests section:
       - `createSession` returns correct initial state.
@@ -101,7 +101,7 @@ Seven sequential milestones, each producing a verifiable result, build toward a 
       - `validateChapter` returns non-empty errors when a DefaultBranch targets its own ChoiceNode.
     - _Requirements: 2.3, 2.4, 3.2, 3.3, 3.5_
 
-  - [ ]* 2.8 Write property test — Property 1: session starts at beginning node
+  - [x]* 2.8 Write property test — Property 1: session starts at beginning node
     - File: `src/engine/__tests__/properties.test.ts`
     - `// Feature: dead-air-web-mvp, Property 1: Session always starts at the chapter's beginning node`
     - Generate arbitrary valid `Chapter_Definition` values; for each, assert `createSession(chapter).currentNodeId === chapter.startNodeId`, `branchHistory` is empty, `complete === false`.
@@ -109,55 +109,55 @@ Seven sequential milestones, each producing a verifiable result, build toward a 
     - **Validates: Requirements 2.3, 9.2**
     - _Requirements: 2.3, 9.2_
 
-  - [ ]* 2.9 Write property test — Property 2: intent match selects correct branch
+  - [x]* 2.9 Write property test — Property 2: intent match selects correct branch
     - `// Feature: dead-air-web-mvp, Property 2: Intent match selects the correct branch`
     - Generate arbitrary chapter + ChoiceNode + classifier returning a matching Intent; assert `nextNode.id` equals that Branch's `targetNodeId`.
     - **Validates: Requirements 3.1, 3.2**
     - _Requirements: 3.1, 3.2_
 
-  - [ ]* 2.10 Write property test — Property 3: unmatched intent takes DefaultBranch
+  - [x]* 2.10 Write property test — Property 3: unmatched intent takes DefaultBranch
     - `// Feature: dead-air-web-mvp, Property 3: Unmatched intent takes DefaultBranch`
     - Inject a classifier that always returns `null`; assert `nextNode.id` equals `defaultBranch.targetNodeId` for every arbitrary chapter and response string.
     - **Validates: Requirements 3.3, 3.4**
     - _Requirements: 3.3, 3.4_
 
-  - [ ]* 2.11 Write property test — Property 4: every player response results in progression
+  - [x]* 2.11 Write property test — Property 4: every player response results in progression
     - `// Feature: dead-air-web-mvp, Property 4: Every player response results in progression`
     - Arbitrary chapter + arbitrary Player_Response string; assert `classifyAndAdvance` always returns a valid `AdvanceResult` with `nextNode.id` present in `chapter.nodes`.
     - **Validates: Requirements 3.4**
     - _Requirements: 3.4_
 
-  - [ ]* 2.12 Write property test — Property 5: ending node locks session
+  - [x]* 2.12 Write property test — Property 5: ending node locks session
     - `// Feature: dead-air-web-mvp, Property 5: Ending node locks the session for any input`
     - Construct a session where `currentNodeId` points to an `EndingNode`; assert `classifyAndAdvance` returns `sessionState.complete === true` for any response.
     - **Validates: Requirements 2.4, 9.3**
     - _Requirements: 2.4, 9.3_
 
-  - [ ]* 2.13 Write property test — Property 6: classifyAndAdvance is a pure function
+  - [x]* 2.13 Write property test — Property 6: classifyAndAdvance is a pure function
     - `// Feature: dead-air-web-mvp, Property 6: Response evaluation is a pure function`
     - Call `classifyAndAdvance` twice with identical inputs; assert deep equality of both results.
     - **Validates: Requirements 3.6**
     - _Requirements: 3.6_
 
-  - [ ]* 2.14 Write property test — Property 7: classification is case-insensitive
+  - [x]* 2.14 Write property test — Property 7: classification is case-insensitive
     - `// Feature: dead-air-web-mvp, Property 7: Intent classification is case-insensitive (keyword classifier)`
     - For any response `r` that the keyword classifier maps to Intent `i`, assert that `r.toUpperCase()` and `r.toLowerCase()` and an arbitrary mixed-case permutation each produce the same Intent `i`.
     - **Validates: Requirements 3.8**
     - _Requirements: 3.8_
 
-  - [ ]* 2.15 Write property test — Property 8: pluggable IntentClassifier is honoured
+  - [x]* 2.15 Write property test — Property 8: pluggable IntentClassifier is honoured
     - `// Feature: dead-air-web-mvp, Property 8: Pluggable IntentClassifier is honoured`
     - Inject an arbitrary deterministic classifier returning Intent `i`; assert `classifyAndAdvance` selects the Branch associated with `i` without overriding it.
     - **Validates: Requirements 3.7**
     - _Requirements: 3.7_
 
-  - [ ]* 2.16 Write property test — Property 10: DefaultBranch never targets own ChoiceNode
+  - [x]* 2.16 Write property test — Property 10: DefaultBranch never targets own ChoiceNode
     - `// Feature: dead-air-web-mvp, Property 10: DefaultBranch never targets its own ChoiceNode`
     - Construct a `Chapter_Definition` where any `DefaultBranch.targetNodeId === choiceNode.id`; assert `validateChapter` returns a non-empty error array.
     - **Validates: Requirements 3.5, 3.11**
     - _Requirements: 3.5, 3.11_
 
-  - [ ] 2.17 Checkpoint — engine milestone complete
+  - [x] 2.17 Checkpoint — engine milestone complete
     - Run `npm run test`; all unit and property tests must pass. Run `npx eslint src/engine/` and confirm zero violations of the import boundary rule.
     - Ensure all tests pass, ask the user if questions arise.
 
