@@ -397,6 +397,7 @@ Seven sequential milestones, each producing a verifiable result, build toward a 
 - Every audio play call creates a fresh `AudioBufferSourceNode`; reusing a node is a Web Audio API error.
 - `StubAudioSystem` fires `playback:complete` after a `setTimeout(0)` tick (zero-delay, not synchronous) so React state updates process correctly between events.
 - Physical hardware integration (`IMicrophoneSource` for external devices) is scaffolded (the interface exists and `BrowserHAL` wires `getUserMedia` once at permission time) but no physical device code is written in this MVP.
+- Deferred audio tuning: retain the active M4 radio-effect values. Consider A/B processing bypass, adjustable bandpass frequency/Q and distortion, independent static/interference controls, and source-clip volume normalization only in a future audio-focused milestone.
 - All tasks are runnable locally with no external paid services.
 
 ## Task Dependency Graph

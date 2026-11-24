@@ -342,6 +342,8 @@ interface ITransmissionPlayer extends EventTarget {
 - `WaveShaperNode` with a mild sigmoid curve (`amount ≈ 50`) produces subtle tape-saturation distortion.
 - `BiquadFilterNode` with `type: 'bandpass'`, `frequency: 1500`, `Q: 1.5` narrows the response to the telephony band (~300 Hz – 3400 Hz), mimicking a radio receiver.
 
+**Deferred audio tuning (post-MVP):** Preserve the current M4 processing chain and values for this milestone. A future tuning pass may add an A/B bypass for comparing processed and dry clips, user- or content-adjustable bandpass frequency/Q and distortion amount, independently controlled static/interference layers, and loudness normalization across source clips. These are intentionally deferred so they do not alter active playback configuration or the M5 scope.
+
 ---
 
 ### Speech Recognizer

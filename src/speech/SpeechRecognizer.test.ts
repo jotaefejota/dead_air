@@ -1,0 +1,25 @@
+import { describe, expect, it, vi } from 'vitest'
+import { SpeechRecognizer } from './SpeechRecognizer'
+
+describe('SpeechRecognizer', () => {
+  it('reports unavailable when the browser API is absent', async () => {
+    const recognizer = new SpeechRecognizer()
+    const handler = vi.fn()
+    recognizer.onEvent(handler)
+    expect(handler).toHaveBeenCalledWith({ type: 'unavailable' })
+  })
+
+  it('starts a fresh recognition session and forwards results and denied access', () => {
+    const start = vi.fn(); const stop = vi.fn()
+    type ResultEvent = { results: [[{ transcript: string }]] }; type ErrorEvent = { error: string }
+    class FakeRecognition { interimResults = true; continuous = true; onresult: ((event: ResultEvent) => void) | null = null; onerror: ((event: ErrorEvent) => void) | null = null; start = start; stop = stop }
+    const speechWindow = window as Window & { SpeechRecognition?: typeof FakeRecognition }; speechWindow.SpeechRecognition = FakeRecognition
+    const recognizer = new SpeechRecognizer(); const handler = vi.fn(); recognizer.onEvent(handler)
+    recognizer.start()
+    const instance = start.mock.instances[0] as FakeRecognition
+    expect(instance.interimResults).toBe(false); expect(instance.continuous).toBe(false); expect(start).toHaveBeenCalledOnce()
+    instance.onresult?.({ results: [[{ transcript: 'copy' }]] }); instance.onerror?.({ error: 'not-allowed' }); recognizer.stop()
+    expect(handler).toHaveBeenCalledWith({ type: 'transcript', text: 'copy' }); expect(handler).toHaveBeenCalledWith({ type: 'permission-denied' }); expect(stop).toHaveBeenCalledOnce()
+    delete speechWindow.SpeechRecognition
+  })
+})

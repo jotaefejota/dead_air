@@ -13,6 +13,11 @@ function renderApp() {
   act(() => root?.render(<App />))
 }
 
+function startInTextMode() {
+  act(() => (container?.querySelector('button') as HTMLButtonElement).click())
+  act(() => (Array.from(container?.querySelectorAll('button') ?? []).find((button) => button.textContent === 'Continue in text mode') as HTMLButtonElement).click())
+}
+
 function submitResponse(response: string) {
   const input = container?.querySelector('input') as HTMLInputElement
   const form = container?.querySelector('form') as HTMLFormElement
@@ -39,7 +44,7 @@ describe('App milestone-three flow', () => {
     expect(container?.textContent).toContain('Dead Air')
     expect(container?.querySelector('button')?.textContent).toBe('Begin')
 
-    act(() => (container?.querySelector('button') as HTMLButtonElement).click())
+    startInTextMode()
     expect(container?.textContent).toContain('A wind chime sounds. “Will you answer?”')
 
     submitResponse('answer')
@@ -49,7 +54,7 @@ describe('App milestone-three flow', () => {
     expect(container?.textContent).toContain('Transmission ended')
     expect(container?.textContent).toContain('At sunrise, the static fades, but one small light stays on at Station Nine.')
 
-    act(() => (container?.querySelector('button') as HTMLButtonElement).click())
+    startInTextMode()
     expect(container?.textContent).toContain('A wind chime sounds. “Will you answer?”')
   })
 
@@ -59,11 +64,16 @@ describe('App milestone-three flow', () => {
       destination = {} as AudioDestinationNode
       state: AudioContextState = 'suspended'
       resume = resume
+      decodeAudioData = vi.fn().mockResolvedValue({} as AudioBuffer)
+      createBufferSource = () => ({ connect: vi.fn(), start: vi.fn(), onended: null })
+      createWaveShaper = () => ({ connect: vi.fn(), curve: null })
+      createBiquadFilter = () => ({ connect: vi.fn(), frequency: { value: 0 }, Q: { value: 0 }, type: 'lowpass' })
     }
     vi.stubGlobal('AudioContext', TestAudioContext)
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(new ArrayBuffer(1), { status: 200 }))))
 
     renderApp()
-    act(() => (container?.querySelector('button') as HTMLButtonElement).click())
+    startInTextMode()
 
     expect(resume).toHaveBeenCalledOnce()
     expect(container?.textContent).toContain('A wind chime sounds. “Will you answer?”')
@@ -71,7 +81,7 @@ describe('App milestone-three flow', () => {
 
   it('reaches the quiet-road ending through the alternate choices', () => {
     renderApp()
-    act(() => (container?.querySelector('button') as HTMLButtonElement).click())
+    startInTextMode()
 
     submitResponse('listen')
     submitResponse('no')
@@ -79,5 +89,29 @@ describe('App milestone-three flow', () => {
 
     expect(container?.textContent).toContain('Transmission ended')
     expect(container?.textContent).toContain('You switch off the radio and hear one last click from the old road.')
+  })
+})
+
+describe('real-audio preload gate', () => {
+  it('keeps opening playback and typed submission locked until preload settles', async () => {
+    let releaseFetch: ((response: Response) => void) | undefined
+    const fetchPromise = new Promise<Response>((resolve) => { releaseFetch = resolve })
+    const createBufferSource = vi.fn(() => ({ connect: vi.fn(), start: vi.fn(), onended: null }))
+    class DeferredAudioContext {
+      destination = {} as AudioDestinationNode
+      state: AudioContextState = 'running'
+      createBufferSource = createBufferSource
+      createWaveShaper = () => ({ connect: vi.fn(), curve: null })
+      createBiquadFilter = () => ({ connect: vi.fn(), frequency: { value: 0 }, Q: { value: 0 }, type: 'lowpass' })
+      decodeAudioData = vi.fn().mockResolvedValue({} as AudioBuffer)
+    }
+    vi.stubGlobal('AudioContext', DeferredAudioContext)
+    vi.stubGlobal('fetch', vi.fn(() => fetchPromise))
+    renderApp()
+    startInTextMode()
+    expect((container?.querySelector('input') as HTMLInputElement).disabled).toBe(true)
+    expect(createBufferSource).not.toHaveBeenCalled()
+    await act(async () => { releaseFetch?.(new Response(new ArrayBuffer(1), { status: 200 })) })
+    expect(createBufferSource).toHaveBeenCalledOnce()
   })
 })

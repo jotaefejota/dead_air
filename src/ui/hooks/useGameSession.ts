@@ -67,6 +67,7 @@ export interface GameSession {
   transmissionIds: string[]
   transmissionText: string
   startSession: () => void
+  beginPlaying: () => void
   submitResponse: (text: string) => void
 }
 
@@ -87,6 +88,8 @@ export function useGameSession(
   const playbackController = useRef(new PlaybackController())
   const audioContext = useRef<AudioContext | null>(null)
   const audioPlayer = useRef<ITransmissionPlayer | null>(null)
+  const audioInitialisation = useRef<Promise<void> | null>(null)
+  const interactionLocked = useRef(false)
   const [phase, setPhase] = useState<GamePhase>('start')
   const [sessionState, setSessionState] = useState<SessionState>(() => createSession(chapter))
   const [isPlaying, setIsPlaying] = useState(false)
@@ -98,8 +101,10 @@ export function useGameSession(
 
   const play = useCallback((ids: string[], onComplete: () => void) => {
     showTransmissions(ids)
+    interactionLocked.current = ids.length > 0
     setIsPlaying(ids.length > 0)
     playbackController.current.drain(ids, () => {
+      interactionLocked.current = false
       setIsPlaying(false)
       onComplete()
     })
@@ -115,51 +120,54 @@ export function useGameSession(
     })
   }, [chapter, play])
 
-  const initialiseAudio = useCallback(() => {
-    if (audioPlayer.current !== null) {
-      return
-    }
-
+  const initialiseAudio = useCallback((): Promise<void> | null => {
+    if (audioPlayer.current !== null) return null
+    if (audioInitialisation.current !== null) return audioInitialisation.current
     if (new URL(window.location.href).searchParams.get('e2e') === '1') {
       audioPlayer.current = new StubAudioSystem()
       playbackController.current.setPlayer(audioPlayer.current)
-      return
+      return null
     }
-
-    if (typeof window.AudioContext !== 'function') {
-      return
-    }
-
-    // startSession is invoked by Begin, preserving the user gesture browsers
-    // require to create and resume an AudioContext.
+    if (typeof window.AudioContext !== 'function') return null
+    // Create and resume within Begin's gesture. Do not install the real player
+    // until every preload settles, preventing the opening from seeing an empty cache.
     const context = new window.AudioContext()
-    const buffers = new Map<string, AudioBuffer>()
     audioContext.current = context
-    audioPlayer.current = new AudioSystem(context, new BrowserHAL(context), buffers)
-    playbackController.current.setPlayer(audioPlayer.current)
-    if (context.state === 'suspended') {
-      void context.resume().catch((error: unknown) => {
-        console.error('Could not resume audio context.', error)
-      })
-    }
-
-    void preloadTransmissions(transmissionManifest as TransmissionManifest, context).then((loadedBuffers) => {
-      loadedBuffers.forEach((buffer, id) => buffers.set(id, buffer))
-    })
+    audioInitialisation.current = (async () => {
+      if (context.state === 'suspended') {
+        try { await context.resume() } catch (error) { console.error('Could not resume audio context.', error) }
+      }
+      const buffers = await preloadTransmissions(transmissionManifest as TransmissionManifest, context)
+      audioPlayer.current = new AudioSystem(context, new BrowserHAL(context), buffers)
+      playbackController.current.setPlayer(audioPlayer.current)
+    })()
+    return audioInitialisation.current
   }, [])
+  const beginPlaying = useCallback(() => {
+    const newSession = createSession(chapter)
+    const progress = collectAutomaticProgress(newSession, chapter)
+    const finishOpening = () => playbackController.current.drain(progress.transmissionIds, () => {
+      interactionLocked.current = false
+      setIsPlaying(false)
+      if (progress.reachedEnding) setPhase('end')
+    })
+    setPhase('playing')
+    setSessionState(progress.sessionState)
+    showTransmissions(progress.transmissionIds)
+    interactionLocked.current = progress.transmissionIds.length > 0
+    setIsPlaying(progress.transmissionIds.length > 0)
+    const ready = initialiseAudio()
+    if (ready === null) finishOpening()
+    else void ready.then(finishOpening)
+  }, [chapter, initialiseAudio, showTransmissions])
 
   const startSession = useCallback(() => {
-    initialiseAudio()
-    const newSession = createSession(chapter)
+    interactionLocked.current = false
+    setIsPlaying(false)
     setPhase('mic-prompt')
-    setSessionState(newSession)
-    setTransmissions([])
-    setPhase('playing')
-    progressAutomaticNodes(newSession)
-  }, [chapter, initialiseAudio, progressAutomaticNodes])
-
+  }, [])
   const submitResponse = useCallback((text: string) => {
-    if (phase !== 'playing' || isPlaying || sessionState.complete) {
+    if (interactionLocked.current || phase !== 'playing' || isPlaying || sessionState.complete) {
       return
     }
 
@@ -183,6 +191,7 @@ export function useGameSession(
     transmissionIds,
     transmissionText: transmissions.map(({ text }) => text).join('\n'),
     startSession,
+    beginPlaying,
     submitResponse,
   }
 }
