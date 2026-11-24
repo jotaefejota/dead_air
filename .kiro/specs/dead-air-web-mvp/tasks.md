@@ -208,19 +208,19 @@ Seven sequential milestones, each producing a verifiable result, build toward a 
   - [x] 3.8 Checkpoint — text-only playable build
     - Run `npm run build` and open the production preview. Confirm: start screen appears, clicking Begin shows the text input, submitting responses advances through dialogue nodes and choice nodes, and reaching any EndingNode shows the end screen. Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 4. Audio playback, transmission sequencing and radio effects
-  - [ ] 4.1 Define HAL interfaces in `src/hal/types.ts`
+- [x] 4. Audio playback, transmission sequencing and radio effects
+  - [x] 4.1 Define HAL interfaces in `src/hal/types.ts`
     - Create `src/hal/types.ts` exporting `IPTTSource`, `IMicrophoneSource`, and `IAudioOutput` with the exact signatures from the design's HAL Interfaces section.
     - Export each as a TypeScript `interface`; no implementation code in this file.
     - _Requirements: 8.1_
 
-  - [ ] 4.2 Create `BrowserHAL` — `IAudioOutput` only
+  - [x] 4.2 Create `BrowserHAL` — `IAudioOutput` only
     - Create `src/hal/BrowserHAL.ts` implementing `IAudioOutput`.
     - Constructor accepts an `AudioContext`; `getDestination()` returns `audioContext.destination`.
     - IPTTSource and IMicrophoneSource stubs (empty implementations) are added in milestone 5 — leave them as `TODO` comments.
     - _Requirements: 8.2, 8.3_
 
-  - [ ] 4.3 Define `ITransmissionPlayer` interface and create `AudioSystem`
+  - [x] 4.3 Define `ITransmissionPlayer` interface and create `AudioSystem`
     - Add `ITransmissionPlayer` to `src/audio/AudioSystem.ts` (or a shared types file within `src/audio/`).
     - Implement `AudioSystem` with:
       - Bounded FIFO queue `private queue: string[] = []` (max 2 items).
@@ -231,31 +231,31 @@ Seven sequential milestones, each producing a verifiable result, build toward a 
     - `ITransmissionPlayer` extends `EventTarget`.
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5_
 
-  - [ ] 4.4 Create `StubAudioSystem`
+  - [x] 4.4 Create `StubAudioSystem`
     - Create `src/audio/StubAudioSystem.ts` implementing `ITransmissionPlayer`.
     - `enqueue()` always returns `true` and **synchronously** dispatches `playback:complete` after a `setTimeout(0)` tick (not truly synchronous to allow React state updates, but zero-delay).
     - Used when `?e2e=1` is present in the URL.
     - _Requirements: 1.4_
 
-  - [ ] 4.5 Create `TransmissionManifest` and pre-fetch audio clips
+  - [x] 4.5 Create `TransmissionManifest` and pre-fetch audio clips
     - Create `src/audio/transmissions.json` with an empty manifest object `{}` for now (real clips added in milestone 7).
     - Add a `preloadTransmissions(manifest, audioContext): Promise<Map<string, AudioBuffer>>` function in `src/audio/AudioSystem.ts` that fetches each file via `fetch()`, decodes via `AudioContext.decodeAudioData()`, and returns a Map. On fetch or decode failure, logs the error and omits that id from the Map.
     - Wire `preloadTransmissions` into `useGameSession` so it runs at session start; the `AudioSystem` uses the returned Map during playback. If a clip is missing at playback time, emit `playback:complete` immediately.
     - _Requirements: 4.3, 4.4_
 
-  - [ ] 4.6 Upgrade `PlaybackController` to use `AudioSystem`
+  - [x] 4.6 Upgrade `PlaybackController` to use `AudioSystem`
     - Replace the stub drain logic with the real sequential drain loop: enqueue one id at a time into `AudioSystem`, wait for `playback:complete`, then enqueue the next.
     - Activate `StubAudioSystem` when `new URL(window.location.href).searchParams.get('e2e') === '1'`.
     - _Requirements: 4.6, 1.4_
 
-  - [ ]* 4.7 Write property test — Property 9: TransmissionQueue rejects when full
+  - [x]* 4.7 Write property test — Property 9: TransmissionQueue rejects when full
     - `// Feature: dead-air-web-mvp, Property 9: TransmissionQueue rejects when full`
     - Pre-fill the queue with 2 items; call `enqueue()` a third time; assert return value is `false` and queue length stays at 2.
     - Use Vitest + jsdom (no real `AudioContext` needed — mock the audio layer).
     - **Validates: Requirements 4.1, 4.7 (design)**
     - _Requirements: 4.1_
 
-  - [ ] 4.8 Checkpoint — audio milestone complete
+  - [x] 4.8 Checkpoint — audio milestone complete
     - Run `npm run test`. Open the app in Chromium, begin a session, and confirm audio plays (even silence/404-graceful) and the experience advances. Confirm `?e2e=1` skips audio without stalling. Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 5. Push-to-talk and speech recognition with graceful fallback

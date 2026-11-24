@@ -1,4 +1,8 @@
 import { useCallback, useRef, useState } from 'react'
+import { AudioSystem, preloadTransmissions, type ITransmissionPlayer, type TransmissionManifest } from '../../audio/AudioSystem'
+import { StubAudioSystem } from '../../audio/StubAudioSystem'
+import transmissionManifest from '../../audio/transmissions.json'
+import { BrowserHAL } from '../../hal/BrowserHAL'
 import {
   advanceAuto,
   classifyAndAdvance,
@@ -73,14 +77,16 @@ export function resolveTransmissionText(
   return transmissionTextById[transmissionId] ?? transmissionId
 }
 /**
- * Coordinates the text-only narrative session. Audio, speech recognition, and
- * push-to-talk are intentionally absent from this milestone.
+ * Coordinates the narrative session and starts browser audio from Begin's
+ * user gesture. Text transmissions remain available while clips preload.
  */
 export function useGameSession(
   chapter: Chapter_Definition,
   transmissionTextById: Readonly<Record<string, string>>,
 ): GameSession {
   const playbackController = useRef(new PlaybackController())
+  const audioContext = useRef<AudioContext | null>(null)
+  const audioPlayer = useRef<ITransmissionPlayer | null>(null)
   const [phase, setPhase] = useState<GamePhase>('start')
   const [sessionState, setSessionState] = useState<SessionState>(() => createSession(chapter))
   const [isPlaying, setIsPlaying] = useState(false)
@@ -92,7 +98,7 @@ export function useGameSession(
 
   const play = useCallback((ids: string[], onComplete: () => void) => {
     showTransmissions(ids)
-    setIsPlaying(true)
+    setIsPlaying(ids.length > 0)
     playbackController.current.drain(ids, () => {
       setIsPlaying(false)
       onComplete()
@@ -109,14 +115,48 @@ export function useGameSession(
     })
   }, [chapter, play])
 
+  const initialiseAudio = useCallback(() => {
+    if (audioPlayer.current !== null) {
+      return
+    }
+
+    if (new URL(window.location.href).searchParams.get('e2e') === '1') {
+      audioPlayer.current = new StubAudioSystem()
+      playbackController.current.setPlayer(audioPlayer.current)
+      return
+    }
+
+    if (typeof window.AudioContext !== 'function') {
+      return
+    }
+
+    // startSession is invoked by Begin, preserving the user gesture browsers
+    // require to create and resume an AudioContext.
+    const context = new window.AudioContext()
+    const buffers = new Map<string, AudioBuffer>()
+    audioContext.current = context
+    audioPlayer.current = new AudioSystem(context, new BrowserHAL(context), buffers)
+    playbackController.current.setPlayer(audioPlayer.current)
+    if (context.state === 'suspended') {
+      void context.resume().catch((error: unknown) => {
+        console.error('Could not resume audio context.', error)
+      })
+    }
+
+    void preloadTransmissions(transmissionManifest as TransmissionManifest, context).then((loadedBuffers) => {
+      loadedBuffers.forEach((buffer, id) => buffers.set(id, buffer))
+    })
+  }, [])
+
   const startSession = useCallback(() => {
+    initialiseAudio()
     const newSession = createSession(chapter)
     setPhase('mic-prompt')
     setSessionState(newSession)
     setTransmissions([])
     setPhase('playing')
     progressAutomaticNodes(newSession)
-  }, [chapter, progressAutomaticNodes])
+  }, [chapter, initialiseAudio, progressAutomaticNodes])
 
   const submitResponse = useCallback((text: string) => {
     if (phase !== 'playing' || isPlaying || sessionState.complete) {

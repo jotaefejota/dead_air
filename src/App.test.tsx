@@ -1,6 +1,6 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 
 let container: HTMLDivElement | undefined
@@ -30,6 +30,7 @@ afterEach(() => {
   container?.remove()
   root = undefined
   container = undefined
+  vi.unstubAllGlobals()
 })
 
 describe('App milestone-three flow', () => {
@@ -49,6 +50,22 @@ describe('App milestone-three flow', () => {
     expect(container?.textContent).toContain('At sunrise, the static fades, but one small light stays on at Station Nine.')
 
     act(() => (container?.querySelector('button') as HTMLButtonElement).click())
+    expect(container?.textContent).toContain('A wind chime sounds. “Will you answer?”')
+  })
+
+  it('activates browser audio from Begin without delaying readable transmissions', () => {
+    const resume = vi.fn().mockResolvedValue(undefined)
+    class TestAudioContext {
+      destination = {} as AudioDestinationNode
+      state: AudioContextState = 'suspended'
+      resume = resume
+    }
+    vi.stubGlobal('AudioContext', TestAudioContext)
+
+    renderApp()
+    act(() => (container?.querySelector('button') as HTMLButtonElement).click())
+
+    expect(resume).toHaveBeenCalledOnce()
     expect(container?.textContent).toContain('A wind chime sounds. “Will you answer?”')
   })
 
