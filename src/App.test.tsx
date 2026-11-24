@@ -39,17 +39,17 @@ describe('App milestone-three flow', () => {
     expect(container?.querySelector('button')?.textContent).toBe('Begin')
 
     act(() => (container?.querySelector('button') as HTMLButtonElement).click())
-    expect(container?.textContent).toContain('Will You Answer')
+    expect(container?.textContent).toContain('A wind chime sounds. “Will you answer?”')
 
     submitResponse('answer')
     submitResponse('send')
     submitResponse('keep the radio on')
 
     expect(container?.textContent).toContain('Transmission ended')
-    expect(container?.textContent).toContain('The signal has gone quiet')
+    expect(container?.textContent).toContain('At sunrise, the static fades, but one small light stays on at Station Nine.')
 
     act(() => (container?.querySelector('button') as HTMLButtonElement).click())
-    expect(container?.textContent).toContain('Will You Answer')
+    expect(container?.textContent).toContain('A wind chime sounds. “Will you answer?”')
   })
 
   it('reaches the quiet-road ending through the alternate choices', () => {
@@ -61,5 +61,6 @@ describe('App milestone-three flow', () => {
     submitResponse('goodbye')
 
     expect(container?.textContent).toContain('Transmission ended')
+    expect(container?.textContent).toContain('You switch off the radio and hear one last click from the old road.')
   })
 })

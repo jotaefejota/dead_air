@@ -66,23 +66,20 @@ export interface GameSession {
   submitResponse: (text: string) => void
 }
 
-/**
- * Converts placeholder transmission ids into text that can be rendered before
- * authored captions and audio assets are introduced.
- */
-export function toReadableTransmissionText(transmissionId: string): string {
-  return transmissionId
-    .replace(/^tx-\d+-/, '')
-    .replace(/^tx-placeholder-?/, '')
-    .replace(/-/g, ' ')
-    .replace(/\b\w/g, (character) => character.toUpperCase())
+export function resolveTransmissionText(
+  transmissionId: string,
+  transmissionTextById: Readonly<Record<string, string>>,
+): string {
+  return transmissionTextById[transmissionId] ?? transmissionId
 }
-
 /**
  * Coordinates the text-only narrative session. Audio, speech recognition, and
  * push-to-talk are intentionally absent from this milestone.
  */
-export function useGameSession(chapter: Chapter_Definition): GameSession {
+export function useGameSession(
+  chapter: Chapter_Definition,
+  transmissionTextById: Readonly<Record<string, string>>,
+): GameSession {
   const playbackController = useRef(new PlaybackController())
   const [phase, setPhase] = useState<GamePhase>('start')
   const [sessionState, setSessionState] = useState<SessionState>(() => createSession(chapter))
@@ -90,8 +87,8 @@ export function useGameSession(chapter: Chapter_Definition): GameSession {
   const [transmissions, setTransmissions] = useState<TransmissionDisplay[]>([])
 
   const showTransmissions = useCallback((ids: string[]) => {
-    setTransmissions(ids.map((id) => ({ id, text: toReadableTransmissionText(id) })))
-  }, [])
+    setTransmissions(ids.map((id) => ({ id, text: resolveTransmissionText(id, transmissionTextById) })))
+  }, [transmissionTextById])
 
   const play = useCallback((ids: string[], onComplete: () => void) => {
     showTransmissions(ids)
