@@ -20,7 +20,13 @@
           "intents": [
             {
               "label": "answer",
-              "keywords": ["answer", "yes", "hello", "respond", "talk"]
+              "keywords": [
+                "answer",
+                "yes",
+                "hello",
+                "respond",
+                "talk"
+              ]
             }
           ],
           "targetNodeId": "answering-path",
@@ -29,8 +35,26 @@
         {
           "intents": [
             {
+              "label": "decline-answer",
+              "keywords": [
+                "no i won't answer",
+                "no i wont answer",
+                "won't answer",
+                "wont answer",
+                "do not answer",
+                "don't answer",
+                "dont answer"
+              ]
+            },
+            {
               "label": "listen",
-              "keywords": ["listen", "wait", "quiet", "silent", "hear"]
+              "keywords": [
+                "listen",
+                "wait",
+                "quiet",
+                "silent",
+                "hear"
+              ]
             }
           ],
           "targetNodeId": "listening-path",
@@ -75,7 +99,13 @@
           "intents": [
             {
               "label": "send",
-              "keywords": ["send", "tell", "announce", "broadcast", "yes"]
+              "keywords": [
+                "send",
+                "tell",
+                "announce",
+                "broadcast",
+                "yes"
+              ]
             }
           ],
           "targetNodeId": "message-sent",
@@ -85,7 +115,13 @@
           "intents": [
             {
               "label": "withhold",
-              "keywords": ["no", "dont", "don't", "hide", "wait"]
+              "keywords": [
+                "no",
+                "dont",
+                "don't",
+                "hide",
+                "wait"
+              ]
             }
           ],
           "targetNodeId": "message-withheld",
@@ -122,7 +158,13 @@
           "intents": [
             {
               "label": "keep-on",
-              "keywords": ["on", "keep", "stay", "wait", "listen"]
+              "keywords": [
+                "on",
+                "keep",
+                "stay",
+                "wait",
+                "listen"
+              ]
             }
           ],
           "targetNodeId": "ending-open-channel",
@@ -132,7 +174,13 @@
           "intents": [
             {
               "label": "sign-off",
-              "keywords": ["off", "goodbye", "leave", "go", "end"]
+              "keywords": [
+                "off",
+                "goodbye",
+                "leave",
+                "go",
+                "end"
+              ]
             }
           ],
           "targetNodeId": "ending-quiet-road",

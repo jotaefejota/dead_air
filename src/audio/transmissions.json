@@ -1,1 +1,86 @@
-{}
+{
+  "tx-01-static-clears-a-lonely-voice-says-this-is-station-nine": {
+    "file": "tx-01-static-clears-a-lonely-voice-says-this-is-station-nine.mp3",
+    "durationMs": 3318
+  },
+  "tx-02-the-voice-asks-if-anyone-is-listening-from-the-old-road": {
+    "file": "tx-02-the-voice-asks-if-anyone-is-listening-from-the-old-road.mp3",
+    "durationMs": 2347
+  },
+  "tx-03-a-wind-chime-sounds-the-voice-asks-will-you-answer": {
+    "file": "tx-03-a-wind-chime-sounds-the-voice-asks-will-you-answer.mp3",
+    "durationMs": 2626
+  },
+  "tx-04-the-radio-clicks-on-and-the-voice-thanks-you": {
+    "file": "tx-04-the-radio-clicks-on-and-the-voice-thanks-you.mp3",
+    "durationMs": 3969
+  },
+  "tx-05-you-keep-silent-and-hear-a-second-breath-on-the-line": {
+    "file": "tx-05-you-keep-silent-and-hear-a-second-breath-on-the-line.mp3",
+    "durationMs": 5167
+  },
+  "tx-06-the-voice-says-ill-take-that-as-listening": {
+    "file": "tx-06-the-voice-says-ill-take-that-as-listening.mp3",
+    "durationMs": 2903
+  },
+  "tx-07-the-voice-says-the-road-is-gone-but-the-lights-still-wait": {
+    "file": "tx-07-the-voice-says-the-road-is-gone-but-the-lights-still-wait.mp3",
+    "durationMs": 2633
+  },
+  "tx-08-in-the-static-you-hear-footsteps-stopping-outside-an-empty-booth": {
+    "file": "tx-08-in-the-static-you-hear-footsteps-stopping-outside-an-empty-booth.mp3",
+    "durationMs": 4342
+  },
+  "tx-09-the-signal-strengthens-and-a-distant-weather-bell-rings-once": {
+    "file": "tx-09-the-signal-strengthens-and-a-distant-weather-bell-rings-once.mp3",
+    "durationMs": 4572
+  },
+  "tx-10-the-voice-asks-should-i-tell-them-you-are-here": {
+    "file": "tx-10-the-voice-asks-should-i-tell-them-you-are-here.mp3",
+    "durationMs": 1554
+  },
+  "tx-11-a-red-light-wakes-on-the-far-hill": {
+    "file": "tx-11-a-red-light-wakes-on-the-far-hill.mp3",
+    "durationMs": 2125
+  },
+  "tx-12-the-voice-lowers-to-a-whisper-and-keeps-your-name": {
+    "file": "tx-12-the-voice-lowers-to-a-whisper-and-keeps-your-name.mp3",
+    "durationMs": 2773
+  },
+  "tx-13-the-voice-says-i-will-keep-the-channel-small": {
+    "file": "tx-13-the-voice-says-i-will-keep-the-channel-small.mp3",
+    "durationMs": 3185
+  },
+  "tx-14-someone-answers-with-three-soft-clicks-from-beyond-the-rain": {
+    "file": "tx-14-someone-answers-with-three-soft-clicks-from-beyond-the-rain.mp3",
+    "durationMs": 3570
+  },
+  "tx-15-the-radio-hums-as-if-it-is-trying-to-remember-a-song": {
+    "file": "tx-15-the-radio-hums-as-if-it-is-trying-to-remember-a-song.mp3",
+    "durationMs": 3156
+  },
+  "tx-16-the-voice-says-dawn-is-near-will-you-keep-the-radio-on": {
+    "file": "tx-16-the-voice-says-dawn-is-near-will-you-keep-the-radio-on.mp3",
+    "durationMs": 2683
+  },
+  "tx-17-the-dial-warms-under-your-hand": {
+    "file": "tx-17-the-dial-warms-under-your-hand.mp3",
+    "durationMs": 2204
+  },
+  "tx-18-the-voice-says-goodnight-like-it-knows-you": {
+    "file": "tx-18-the-voice-says-goodnight-like-it-knows-you.mp3",
+    "durationMs": 3167
+  },
+  "tx-19-the-voice-says-then-we-will-listen-together": {
+    "file": "tx-19-the-voice-says-then-we-will-listen-together.mp3",
+    "durationMs": 2791
+  },
+  "tx-20-at-sunrise-the-static-fades-but-one-small-light-stays-on": {
+    "file": "tx-20-at-sunrise-the-static-fades-but-one-small-light-stays-on.mp3",
+    "durationMs": 5689
+  },
+  "tx-21-you-switch-off-the-radio-and-hear-one-last-click-from-the-road": {
+    "file": "tx-21-you-switch-off-the-radio-and-hear-one-last-click-from-the-road.mp3",
+    "durationMs": 4110
+  }
+}

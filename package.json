@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "test": "vitest --run",
     "coverage": "vitest --run --coverage",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "audio:generate": "node scripts/generate-transmissions.mjs",
+    "audio:check": "node scripts/generate-transmissions.mjs --check"
   },
   "dependencies": {
     "react": "^19.3.1",

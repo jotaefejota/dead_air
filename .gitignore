@@ -148,3 +148,8 @@ vite.config.ts.timestamp-*
 # Turbo Repo
 .turbo
 .kiro/specs/.DS_Store
+
+# Local operating-system and browser-test artifacts
+.DS_Store
+test-results/
+playwright-report/

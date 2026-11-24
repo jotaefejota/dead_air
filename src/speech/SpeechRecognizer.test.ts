@@ -18,8 +18,8 @@ describe('SpeechRecognizer', () => {
     recognizer.start()
     const instance = start.mock.instances[0] as FakeRecognition
     expect(instance.interimResults).toBe(false); expect(instance.continuous).toBe(false); expect(start).toHaveBeenCalledOnce()
-    instance.onstart?.(); instance.onresult?.({ results: [[{ transcript: 'copy' }]] }); instance.onerror?.({ error: 'network' }); instance.onerror?.({ error: 'not-allowed' }); instance.onend?.(); recognizer.stop()
-    expect(handler).toHaveBeenCalledWith({ type: 'status', status: 'started' }); expect(handler).toHaveBeenCalledWith({ type: 'transcript', text: 'copy' }); expect(handler).toHaveBeenCalledWith({ type: 'error', error: 'network' }); expect(handler).toHaveBeenCalledWith({ type: 'permission-denied' }); expect(handler).toHaveBeenCalledWith({ type: 'status', status: 'ended' }); expect(stop).toHaveBeenCalledOnce()
+    instance.onstart?.(); instance.onresult?.({ results: [[{ transcript: 'copy' }]] }); instance.onerror?.({ error: 'network' }); instance.onerror?.({ error: 'no-speech' }); instance.onerror?.({ error: 'not-allowed' }); instance.onend?.(); recognizer.stop()
+    expect(handler).toHaveBeenCalledWith({ type: 'status', status: 'started' }); expect(handler).toHaveBeenCalledWith({ type: 'transcript', text: 'copy' }); expect(handler).toHaveBeenCalledWith({ type: 'error', error: 'network' }); expect(handler).toHaveBeenCalledWith({ type: 'error', error: 'no-speech' }); expect(handler).toHaveBeenCalledWith({ type: 'permission-denied' }); expect(handler).toHaveBeenCalledWith({ type: 'status', status: 'ended' }); expect(stop).toHaveBeenCalledOnce()
     delete speechWindow.SpeechRecognition
   })
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { validateChapter } from '../engine/narrativeEngine'
+import { classifyAndAdvance, validateChapter } from '../engine/narrativeEngine'
 import { stationNineChapter, stationNineTransmissions } from './chapter-01'
 
 describe('chapter-01', () => {
@@ -37,5 +37,12 @@ describe('chapter-01', () => {
       .toBe('At sunrise, the static fades, but one small light stays on at Station Nine.')
     expect(stationNineTransmissions['tx-21-you-switch-off-the-radio-and-hear-one-last-click-from-the-road'])
       .toBe('You switch off the radio and hear one last click from the old road.')
+  })
+
+  it('takes an authored negative phrase rather than matching its positive word', () => {
+    const state = { currentNodeId: 'choice-answer-the-call', branchHistory: [], seed: 1, complete: false }
+    const result = classifyAndAdvance("no I won't answer", state, stationNineChapter)
+    expect(result.classifierResult).toBe('decline-answer')
+    expect(result.destinationNodeId).toBe('listening-path')
   })
 })
