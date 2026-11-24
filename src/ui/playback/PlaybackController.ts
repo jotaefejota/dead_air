@@ -1,42 +1,50 @@
 import type { ITransmissionPlayer } from '../../audio/AudioSystem'
 
-/**
- * Coordinates one narrative result at a time with an ITransmissionPlayer.
- * It never puts more than one item into the player's queue before observing
- * that item's completion event.
- */
+/** Coordinates a single, cancellable narrative playback sequence. */
 export class PlaybackController {
   private player: ITransmissionPlayer | null = null
+  private runId = 0
+  private removeListener: (() => void) | null = null
 
   setPlayer(player: ITransmissionPlayer | null): void {
     this.player = player
   }
 
   drain(ids: readonly string[], onComplete: () => void): void {
+    const runId = ++this.runId
+    this.removeListener?.()
+    this.removeListener = null
     const pending = [...ids]
     const playNext = (): void => {
+      if (runId !== this.runId) return
       const transmissionId = pending.shift()
       if (transmissionId === undefined) {
+        this.removeListener = null
         onComplete()
         return
       }
-
       const player = this.player
       if (player === null) {
-        // Text remains a usable fallback when Web Audio is unavailable.
         playNext()
         return
       }
-
-      const onPlaybackComplete = (): void => playNext()
-      player.addEventListener('playback:complete', onPlaybackComplete, { once: true })
+      const onPlaybackComplete = (event: Event): void => {
+        const completedId = event instanceof CustomEvent ? event.detail?.transmissionId : undefined
+        if (runId !== this.runId || (completedId !== undefined && completedId !== transmissionId)) return
+        player.removeEventListener('playback:complete', onPlaybackComplete)
+        this.removeListener = null
+        playNext()
+      }
+      player.addEventListener('playback:complete', onPlaybackComplete)
+      this.removeListener = () => player.removeEventListener('playback:complete', onPlaybackComplete)
       if (!player.enqueue(transmissionId)) {
-        // A full queue can only result from outside playback. Keep this id and
-        // wait for the next completion rather than silently losing it.
-        pending.unshift(transmissionId)
+        player.removeEventListener('playback:complete', onPlaybackComplete)
+        this.removeListener = null
+        // A rejected item cannot make progress without another external event.
+        // Treat it like unavailable audio so the narrative never remains locked.
+        playNext()
       }
     }
-
     playNext()
   }
 }

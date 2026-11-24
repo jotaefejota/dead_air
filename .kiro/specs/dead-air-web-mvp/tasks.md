@@ -259,13 +259,13 @@ Seven sequential milestones, each producing a verifiable result, build toward a 
     - Run `npm run test`. Open the app in Chromium, begin a session, and confirm audio plays (even silence/404-graceful) and the experience advances. Confirm `?e2e=1` skips audio without stalling. Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 5. Push-to-talk and speech recognition with graceful fallback
-  - [ ] 5.1 Complete `BrowserHAL` — `IPTTSource` and `IMicrophoneSource`
+  - [x] 5.1 Complete `BrowserHAL` — `IPTTSource` and `IMicrophoneSource`
     - In `src/hal/BrowserHAL.ts`, implement `IPTTSource` by listening to `pointerdown`/`pointerup` on the PTT button element (passed as a constructor argument or set via a `bindPTTElement(el)` method) and re-emitting `ptt:pressed` / `ptt:released` events.
     - Implement `IMicrophoneSource`: wrap `navigator.mediaDevices.getUserMedia({ audio: true })`; cache the returned `MediaStream`; a second call reuses the cached stream.
     - `BrowserHAL` must contain no narrative logic, state management, or UI rendering code (Requirement 8.4).
     - _Requirements: 8.1, 8.2, 8.3, 8.4_
 
-  - [ ] 5.2 Implement `SpeechRecognizer`
+  - [x] 5.2 Implement `SpeechRecognizer`
     - Create `src/speech/SpeechRecognizer.ts` implementing `ISpeechRecognizer`.
     - Constructor: check for `window.SpeechRecognition ?? window.webkitSpeechRecognition`; if absent, emit `{ type: 'unavailable' }` immediately.
     - `start()` (no args, MVP default mic path): create a new `SpeechRecognition` instance with `interimResults: false`, `continuous: false`; call `recognition.start()` with no arguments.
@@ -276,7 +276,7 @@ Seven sequential milestones, each producing a verifiable result, build toward a 
     - Returns plain text strings with no dependency on UI components.
     - _Requirements: 6.1, 6.2, 6.3, 6.4_
 
-  - [ ] 5.3 Create `MicPermissionPrompt` component
+  - [x] 5.3 Create `MicPermissionPrompt` component
     - Create `src/ui/components/MicPermissionPrompt.tsx`.
     - Displays an explanation of why mic access is needed and a "Grant access" button.
     - On button click, calls `IMicrophoneSource.getStream()` (via a prop or context) to trigger the browser permission dialog.
@@ -284,7 +284,7 @@ Seven sequential milestones, each producing a verifiable result, build toward a 
     - On denial (`getStream()` rejects), transitions to `'playing'` with `inputMode: 'text'` and displays a "continuing in text mode" message.
     - _Requirements: 10.1, 10.2, 10.3_
 
-  - [ ] 5.4 Implement `usePTT` hook
+  - [x] 5.4 Implement `usePTT` hook
     - Create `src/ui/hooks/usePTT.ts`.
     - Subscribes to `ptt:pressed` and `ptt:released` from an `IPTTSource`.
     - On `ptt:pressed`: calls `SpeechRecognizer.start()`; sets `pttPhase: 'recording'`.
@@ -294,7 +294,7 @@ Seven sequential milestones, each producing a verifiable result, build toward a 
     - On `unavailable` or `permission-denied`: sets `inputMode: 'text'`.
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 6.2, 6.3_
 
-  - [ ] 5.5 Wire `MicPermissionPrompt`, `usePTT`, and `SpeechRecognizer` into `App.tsx`
+  - [x] 5.5 Wire `MicPermissionPrompt`, `usePTT`, and `SpeechRecognizer` into `App.tsx`
     - Render `MicPermissionPrompt` when `phase === 'mic-prompt'`.
     - Instantiate `SpeechRecognizer` and `BrowserHAL` once inside `App`; pass them to `usePTT` and `useGameSession`.
     - Render `TextInputFallback` when `inputMode === 'text'` or `pttPhase !== 'idle'` and the player has opted in.
@@ -305,33 +305,33 @@ Seven sequential milestones, each producing a verifiable result, build toward a 
     - Open the app in Chromium. Confirm: mic permission prompt appears, granting permission enables PTT, holding PTT shows recording indicator, releasing starts 3-second countdown, speaking produces a response, timeout shows the recovery message. Confirm text input still works. Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 6. Walkie-talkie interface and visual polish
-  - [ ] 6.1 Implement `WalkieTalkie` component shell
+  - [x] 6.1 Implement `WalkieTalkie` component shell
     - Create `src/ui/components/WalkieTalkie.tsx` as the root game view.
     - Renders a walkie-talkie-shaped container with placeholder regions for antenna, speaker grille, status strip, and PTT button.
     - Accepts `sessionState`, `pttPhase`, `isPlaying`, `inputMode`, and `recoveryMessage` as props (or via context).
     - _Requirements: 5.5, 5.6_
 
-  - [ ] 6.2 Implement `PTTButton` component with three visual states
+  - [x] 6.2 Implement `PTTButton` component with three visual states
     - Create `src/ui/components/PTTButton.tsx`.
     - Renders distinct visual states for `pttPhase === 'idle'`, `'recording'`, and `'processing'`.
     - Fires HAL PTT signals via `pointerdown`/`pointerup` handlers bound to `BrowserHAL`.
     - Disabled (non-interactive) when `inputMode === 'text'` or `isPlaying` is true.
     - _Requirements: 5.1, 5.5, 5.6, 7.4_
 
-  - [ ] 6.3 Implement `RecordingIndicator` component
+  - [x] 6.3 Implement `RecordingIndicator` component
     - Create `src/ui/components/RecordingIndicator.tsx`.
     - Animated visual (pulsing or blinking) shown while `pttPhase === 'recording'`.
     - Hidden otherwise.
     - _Requirements: 5.1, 5.5_
 
-  - [ ] 6.4 Add antenna, speaker grille, status strip, and radio-static atmosphere to `WalkieTalkie`
+  - [x] 6.4 Add antenna, speaker grille, status strip, and radio-static atmosphere to `WalkieTalkie`
     - Add SVG or CSS art for antenna and speaker grille (decorative only).
     - Status strip: displays current `pttPhase` label or `recoveryMessage` when set.
     - Apply a monochrome / green-phosphor or desaturated colour palette to reinforce atmospheric fidelity.
     - No new logic — purely visual; all state comes from existing hook values.
     - _Requirements: 4.2_
 
-  - [ ] 6.5 Integrate `WalkieTalkie` into `App.tsx`
+  - [x] 6.5 Integrate `WalkieTalkie` into `App.tsx`
     - Replace the previous bare-bones playing-phase render with `<WalkieTalkie>` containing `PTTButton`, `RecordingIndicator`, status strip, and optionally `TextInputFallback`.
     - Ensure the layout is responsive (readable on a 375 px wide mobile viewport and a 1280 px desktop).
     - _Requirements: 1.2_
@@ -387,6 +387,42 @@ Seven sequential milestones, each producing a verifiable result, build toward a 
 
   - [ ] 7.7 Final checkpoint — full integration
     - Run `npm run test` (all Vitest tests pass), then `npm run build && npx vite preview &` and `npm run e2e` (Playwright smoke test passes within 5 seconds). Ensure all tests pass, ask the user if questions arise.
+
+## Milestone 5 Verification Closure
+
+### User-confirmed manual browser results
+
+- Voice response `answer` selected `answering-path`.
+- Voice response `decline answer` selected `listening-path`.
+- The session returned to an unlocked, idle state after the response flow.
+- Three consecutive `yes` voice choices completed the chapter.
+- Active playback blocked push-to-talk input.
+
+### Automated verification completed
+
+- `src/hal/BrowserHAL.test.ts` verifies PTT press/release event routing and cached microphone-stream access.
+- `src/speech/SpeechRecognizer.test.ts` verifies unavailable recognition, result forwarding, non-permission recognition errors, and `not-allowed` permission denial.
+- `src/ui/hooks/usePTT.test.tsx` verifies that releasing PTT without a transcript reaches idle after exactly 3 seconds, shows the recovery message, and does not submit a response.
+- `src/ui/components/TextInputFallback.test.tsx` and `src/App.test.tsx` verify typed submission, disabled typed controls during playback, and complete text-mode chapter paths.
+
+### Still requiring manual browser verification
+
+The following were **not manually verified by the user in this closure** and remain open: the browser microphone permission prompt, granting microphone access, recording indicator while holding PTT, visible processing/countdown behavior after release, real-browser timeout recovery message, native Web Speech permission denial and unavailable-API fallback into text mode, and typed fallback after a native speech failure. These are not represented as manually verified acceptance scenarios.
+
+### Task status rationale
+
+Tasks 5.1–5.5 are checked because their implementation contracts are covered by automated tests and component integration. Task 5.6 remains unchecked because its complete browser acceptance criteria have not been manually verified in this closure. The M5 milestone remains unchecked.
+
+## Milestone 7 Native-browser QA checklist — unverified
+
+The following native-browser scenarios are intentionally retained as **unverified**. They are M7 QA work, not completed acceptance evidence:
+
+- [ ] Verify the browser microphone permission prompt appears and that granting access enables PTT.
+- [ ] Verify the recording indicator remains visible while the physical PTT control is held.
+- [ ] Verify the processing/countdown state is visible after PTT release.
+- [ ] Verify the real-browser three-second timeout shows the recovery message.
+- [ ] Verify native Web Speech permission denial and unavailable-API fallback enter text mode.
+- [ ] Verify typed fallback remains usable after a native speech failure.
 
 ## Notes
 

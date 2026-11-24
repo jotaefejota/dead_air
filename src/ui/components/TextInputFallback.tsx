@@ -4,6 +4,7 @@ export interface TextInputFallbackProps {
   isPlaying: boolean
   sessionComplete: boolean
   submitResponse: (text: string) => void
+  onActivate?: () => void
 }
 
 /**
@@ -13,6 +14,7 @@ export function TextInputFallback({
   isPlaying,
   sessionComplete,
   submitResponse,
+  onActivate,
 }: TextInputFallbackProps) {
   const [text, setText] = useState('')
   const isDisabled = isPlaying || sessionComplete
@@ -36,6 +38,7 @@ export function TextInputFallback({
         name="response"
         type="text"
         value={text}
+        onFocus={onActivate}
         onChange={(event) => setText(event.target.value)}
         disabled={isDisabled}
         autoComplete="off"

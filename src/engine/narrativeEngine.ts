@@ -194,6 +194,9 @@ export function classifyAndAdvance(
   return {
     nextNode,
     transmissionsToPlay: transmissionId ? [transmissionId] : [],
+    classifierResult: matchedIntent,
+    selectedBranch: matchedBranch ? matchedIntent as string : 'DefaultBranch',
+    destinationNodeId: nextNode.id,
     sessionState: {
       ...session,
       currentNodeId: nextNode.id,

@@ -90,6 +90,25 @@ describe('App milestone-three flow', () => {
     expect(container?.textContent).toContain('Transmission ended')
     expect(container?.textContent).toContain('You switch off the radio and hear one last click from the old road.')
   })
+  it('renders voice diagnostics only for debugVoice=1 and shows the engine decision', () => {
+    window.history.replaceState({}, '', '/?debugVoice=1')
+    renderApp()
+    startInTextMode()
+    expect(container?.querySelector('[data-testid="voice-diagnostics"]')?.textContent).toContain('Current node IDchoice-answer-the-call')
+    submitResponse('unmatched words')
+    const diagnostics = container?.querySelector('[data-testid="voice-diagnostics"]')?.textContent
+    expect(diagnostics).toContain('Classifier resultnull')
+    expect(diagnostics).toContain('Selected branchDefaultBranch')
+    expect(diagnostics).toContain('Destination node IDlistening-path')
+    window.history.replaceState({}, '', '/')
+  })
+  it('keeps diagnostics absent without the debugVoice query parameter', () => {
+    window.history.replaceState({}, '', '/')
+    renderApp()
+    startInTextMode()
+    expect(container?.querySelector('[data-testid="voice-diagnostics"]')).toBeNull()
+    window.history.replaceState({}, '', '/')
+  })
 })
 
 describe('real-audio preload gate', () => {

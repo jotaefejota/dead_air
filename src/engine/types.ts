@@ -96,4 +96,8 @@ export interface AdvanceResult {
   nextNode: NarrativeNode
   transmissionsToPlay: string[]
   sessionState: SessionState
+  /** Decision details from the exact classifier invocation that advanced a choice. */
+  classifierResult?: Intent | null
+  selectedBranch?: Intent | 'DefaultBranch'
+  destinationNodeId?: NodeId
 }

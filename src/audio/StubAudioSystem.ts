@@ -9,7 +9,7 @@ export class StubAudioSystem extends EventTarget implements ITransmissionPlayer 
     void transmissionId;
 
     setTimeout(() => {
-      this.dispatchEvent(new Event('playback:complete'));
+      this.dispatchEvent(new CustomEvent('playback:complete', { detail: { transmissionId } }));
     }, 0);
 
     return true;

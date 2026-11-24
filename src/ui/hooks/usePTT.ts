@@ -1,72 +1,63 @@
 import { useEffect, useRef, useState } from 'react'
 import type { IPTTSource } from '../../hal/types'
-import type { ISpeechRecognizer } from '../../speech/SpeechRecognizer'
-
+import type { ISpeechRecognizer, SpeechRecognizerEvent } from '../../speech/SpeechRecognizer'
 export type PTTPhase = 'idle' | 'recording' | 'processing'
 export type InputMode = 'ptt' | 'text'
-
+export type SpeechRecognitionStatus = 'unknown' | 'started' | 'ended' | 'unavailable' | 'permission-denied' | 'error'
 interface UsePTTOptions {
-  source: IPTTSource
-  recognizer: ISpeechRecognizer
-  enabled: boolean
-  isPlaying: boolean
-  onTranscript: (text: string) => void
+  source: IPTTSource; recognizer: ISpeechRecognizer; enabled: boolean; isPlaying: boolean
+  onTranscript: (text: string) => void; captureDiagnostics?: boolean
 }
-
-export function usePTT({ source, recognizer, enabled, isPlaying, onTranscript }: UsePTTOptions) {
+export function usePTT({ source, recognizer, enabled, isPlaying, onTranscript, captureDiagnostics = false }: UsePTTOptions) {
   const [pttPhase, setPTTPhase] = useState<PTTPhase>('idle')
   const [inputMode, setInputMode] = useState<InputMode>('ptt')
   const [recoveryMessage, setRecoveryMessage] = useState<string | null>(null)
+  const [lastTranscript, setLastTranscript] = useState<string | null>(null)
+  const [speechStatus, setSpeechStatus] = useState<SpeechRecognitionStatus>('unknown')
+  const [speechError, setSpeechError] = useState<string | null>(null)
+  const [submissionAttempted, setSubmissionAttempted] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const active = useRef(false)
-  const clearTimer = () => {
-    if (timer.current) clearTimeout(timer.current)
-    timer.current = null
-  }
-
+  const active = useRef(false); const released = useRef(false); const submitted = useRef(false)
+  const pendingTranscript = useRef<string | null>(null); const phase = useRef<PTTPhase>('idle')
+  const setPhase = (next: PTTPhase) => { phase.current = next; setPTTPhase(next) }
+  const clearTimer = () => { if (timer.current) clearTimeout(timer.current); timer.current = null }
   useEffect(() => {
+    const finishWithTranscript = () => {
+      const transcript = pendingTranscript.current
+      if (!active.current || !released.current || submitted.current || transcript === null) return
+      clearTimer(); submitted.current = true; active.current = false; setPhase('idle')
+      if (captureDiagnostics) setSubmissionAttempted(true)
+      onTranscript(transcript)
+    }
     const onPressed = () => {
       if (!enabled || isPlaying || inputMode === 'text' || active.current) return
-      clearTimer()
-      active.current = true
-      setRecoveryMessage(null)
-      setPTTPhase('recording')
-      recognizer.start()
+      clearTimer(); active.current = true; released.current = false; submitted.current = false; pendingTranscript.current = null
+      setRecoveryMessage(null); if (captureDiagnostics) { setSubmissionAttempted(false); setSpeechError(null) }
+      setPhase('recording'); recognizer.start()
     }
     const onReleased = () => {
-      if (!active.current || pttPhase !== 'recording') return
-      recognizer.stop()
-      setPTTPhase('processing')
-      timer.current = setTimeout(() => {
-        active.current = false
-        setPTTPhase('idle')
-        setRecoveryMessage('No response detected — try again or switch to text')
+      if (!active.current || phase.current !== 'recording') return
+      released.current = true; setPhase('processing'); recognizer.stop(); finishWithTranscript()
+      if (!submitted.current) timer.current = setTimeout(() => {
+        if (!active.current || submitted.current) return
+        active.current = false; setPhase('idle'); setRecoveryMessage('No response detected — try again or switch to text')
       }, 3000)
     }
-    const onRecognizerEvent = (event: Parameters<ISpeechRecognizer['onEvent']>[0] extends (event: infer E) => void ? E : never) => {
+    const onRecognizerEvent = (event: SpeechRecognizerEvent) => {
+      if (event.type === 'status') { if (captureDiagnostics) setSpeechStatus(event.status); return }
       if (event.type === 'transcript') {
-        // A result is actionable only after release begins the processing window.
-        if (!active.current || pttPhase !== 'processing') return
-        clearTimer()
-        active.current = false
-        setPTTPhase('idle')
-        onTranscript(event.text)
-      } else {
-        clearTimer()
-        active.current = false
-        setPTTPhase('idle')
-        setInputMode('text')
+        if (!active.current || submitted.current) return
+        pendingTranscript.current = event.text
+        if (captureDiagnostics) setLastTranscript(event.text)
+        finishWithTranscript(); return
       }
+      if (!active.current) return
+      clearTimer(); active.current = false; setPhase('idle')
+      if (captureDiagnostics) { setSpeechStatus(event.type); setSpeechError(event.type === 'error' ? event.error : event.type) }
+      setInputMode('text')
     }
-    source.addEventListener('ptt:pressed', onPressed)
-    source.addEventListener('ptt:released', onReleased)
-    recognizer.onEvent(onRecognizerEvent)
-    return () => {
-      source.removeEventListener('ptt:pressed', onPressed)
-      source.removeEventListener('ptt:released', onReleased)
-      clearTimer()
-    }
-  }, [enabled, inputMode, isPlaying, onTranscript, pttPhase, recognizer, source])
-
-  return { pttPhase, inputMode, recoveryMessage, setInputMode, clearRecoveryMessage: () => setRecoveryMessage(null) }
+    source.addEventListener('ptt:pressed', onPressed); source.addEventListener('ptt:released', onReleased); recognizer.onEvent(onRecognizerEvent)
+    return () => { source.removeEventListener('ptt:pressed', onPressed); source.removeEventListener('ptt:released', onReleased); clearTimer() }
+  }, [captureDiagnostics, enabled, inputMode, isPlaying, onTranscript, recognizer, source])
+  return { pttPhase, inputMode, recoveryMessage, lastTranscript, speechStatus, speechError, submissionAttempted, setInputMode, clearRecoveryMessage: () => setRecoveryMessage(null) }
 }

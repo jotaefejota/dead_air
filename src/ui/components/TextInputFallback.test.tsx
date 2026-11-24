@@ -54,6 +54,12 @@ describe('TextInputFallback', () => {
     expect(input.value).toBe('')
   })
 
+  it('clears a recovery message when the text field receives focus', () => {
+    const onActivate = vi.fn()
+    renderFallback({ onActivate })
+    act(() => (container?.querySelector('input') as HTMLInputElement).dispatchEvent(new Event('focusin', { bubbles: true })))
+    expect(onActivate).toHaveBeenCalledOnce()
+  })
   it.each([
     ['transmission playback is active', true, false],
     ['the session is complete', false, true],

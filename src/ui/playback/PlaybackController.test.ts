@@ -39,3 +39,26 @@ describe('PlaybackController', () => {
     expect(complete).toHaveBeenCalledOnce()
   })
 })
+
+  it('ignores completion events from an abandoned sequence', () => {
+    const player = new ControlledPlayer()
+    const controller = new PlaybackController()
+    const firstComplete = vi.fn()
+    const secondComplete = vi.fn()
+    controller.setPlayer(player)
+    controller.drain(['first'], firstComplete)
+    controller.drain(['second'], secondComplete)
+    player.complete()
+    expect(firstComplete).not.toHaveBeenCalled()
+    expect(secondComplete).toHaveBeenCalledOnce()
+  })
+  it('continues after a missing audio buffer completes synchronously', () => {
+    class MissingBufferPlayer extends EventTarget implements ITransmissionPlayer {
+      ids: string[] = []
+      enqueue(id: string) { this.ids.push(id); this.dispatchEvent(new CustomEvent('playback:complete', { detail: { transmissionId: id } })); return true }
+    }
+    const player = new MissingBufferPlayer(); const complete = vi.fn(); const controller = new PlaybackController()
+    controller.setPlayer(player); controller.drain(['missing', 'next'], complete)
+    expect(player.ids).toEqual(['missing', 'next'])
+    expect(complete).toHaveBeenCalledOnce()
+  })

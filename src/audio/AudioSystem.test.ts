@@ -99,6 +99,17 @@ describe('AudioSystem', () => {
     });
   });
 
+  it('accepts configurable radio-effect values while retaining default values', () => {
+    const mocks = createAudioMocks(new Map([['first', {} as AudioBuffer]]));
+    const player = new AudioSystem(mocks.audioContext, mocks.audioOutput, mocks.buffers, {
+      filterFrequencyHz: 900,
+      filterQ: 2.25,
+      distortionAmount: 12,
+    });
+    player.enqueue('first');
+    expect(mocks.filters[0]).toMatchObject({ frequency: { value: 900 }, Q: { value: 2.25 } });
+    expect(mocks.distortions[0].curve).not.toEqual(null);
+  });
   it('continues the FIFO queue and emits completion for each completed item', () => {
     const mocks = createAudioMocks(new Map([
       ['first', {} as AudioBuffer],

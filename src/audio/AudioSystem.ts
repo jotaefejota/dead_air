@@ -52,7 +52,18 @@ export interface AudioOutput {
 }
 
 const QUEUE_CAPACITY = 2;
-const DISTORTION_AMOUNT = 50;
+export interface RadioEffectsConfig {
+  filterFrequencyHz: number;
+  filterQ: number;
+  distortionAmount: number;
+}
+
+export const DEFAULT_RADIO_EFFECTS: Readonly<RadioEffectsConfig> = {
+  filterFrequencyHz: 1500,
+  filterQ: 1.5,
+  distortionAmount: 50,
+};
+
 const DISTORTION_SAMPLES = 44_100;
 
 /**
@@ -68,16 +79,19 @@ export class AudioSystem extends EventTarget implements ITransmissionPlayer {
   private readonly audioContext: AudioContext;
   private readonly audioOutput: AudioOutput;
   private readonly buffers: ReadonlyMap<string, AudioBuffer>;
+  private readonly effects: RadioEffectsConfig;
 
   constructor(
     audioContext: AudioContext,
     audioOutput: AudioOutput,
     buffers: ReadonlyMap<string, AudioBuffer>,
+    effects: RadioEffectsConfig = DEFAULT_RADIO_EFFECTS,
   ) {
     super();
     this.audioContext = audioContext;
     this.audioOutput = audioOutput;
     this.buffers = buffers;
+    this.effects = effects;
   }
 
   enqueue(transmissionId: string): boolean {
@@ -113,10 +127,10 @@ export class AudioSystem extends EventTarget implements ITransmissionPlayer {
     const filter = this.audioContext.createBiquadFilter();
 
     source.buffer = buffer;
-    distortion.curve = createSigmoidCurve(DISTORTION_AMOUNT);
+    distortion.curve = createSigmoidCurve(this.effects.distortionAmount);
     filter.type = 'bandpass';
-    filter.frequency.value = 1500;
-    filter.Q.value = 1.5;
+    filter.frequency.value = this.effects.filterFrequencyHz;
+    filter.Q.value = this.effects.filterQ;
 
     source.connect(distortion);
     distortion.connect(filter);
@@ -126,14 +140,14 @@ export class AudioSystem extends EventTarget implements ITransmissionPlayer {
   }
 
   private completeCurrent(): void {
-    this.queue.shift();
+    const transmissionId = this.queue.shift();
     this.isPlaying = false;
 
     if (this.queue.length > 0) {
       this.playCurrent();
     }
 
-    this.dispatchEvent(new Event('playback:complete'));
+    this.dispatchEvent(new CustomEvent('playback:complete', { detail: { transmissionId } }));
   }
 }
 

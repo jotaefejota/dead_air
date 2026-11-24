@@ -23,6 +23,11 @@ export interface TransmissionDisplay {
   id: string
   text: string
 }
+export interface DecisionDiagnostic {
+  classifierResult: string | null
+  selectedBranch: string | 'DefaultBranch'
+  destinationNodeId: string
+}
 
 interface AutomaticProgress {
   sessionState: SessionState
@@ -61,11 +66,14 @@ export interface GameSession {
   inputMode: TextInputMode
   pttPhase: IdlePTTPhase
   isPlaying: boolean
+  interactionLocked: boolean
+  playbackState: 'idle' | 'playing'
   recoveryMessage: string | null
   currentNode: NarrativeNode
   transmissions: TransmissionDisplay[]
   transmissionIds: string[]
   transmissionText: string
+  lastDecision: DecisionDiagnostic | null
   startSession: () => void
   beginPlaying: () => void
   submitResponse: (text: string) => void
@@ -84,6 +92,7 @@ export function resolveTransmissionText(
 export function useGameSession(
   chapter: Chapter_Definition,
   transmissionTextById: Readonly<Record<string, string>>,
+  captureDiagnostics = false,
 ): GameSession {
   const playbackController = useRef(new PlaybackController())
   const audioContext = useRef<AudioContext | null>(null)
@@ -93,7 +102,9 @@ export function useGameSession(
   const [phase, setPhase] = useState<GamePhase>('start')
   const [sessionState, setSessionState] = useState<SessionState>(() => createSession(chapter))
   const [isPlaying, setIsPlaying] = useState(false)
+  const [isInteractionLocked, setIsInteractionLocked] = useState(false)
   const [transmissions, setTransmissions] = useState<TransmissionDisplay[]>([])
+  const [lastDecision, setLastDecision] = useState<DecisionDiagnostic | null>(null)
 
   const showTransmissions = useCallback((ids: string[]) => {
     setTransmissions(ids.map((id) => ({ id, text: resolveTransmissionText(id, transmissionTextById) })))
@@ -102,9 +113,11 @@ export function useGameSession(
   const play = useCallback((ids: string[], onComplete: () => void) => {
     showTransmissions(ids)
     interactionLocked.current = ids.length > 0
+    setIsInteractionLocked(ids.length > 0)
     setIsPlaying(ids.length > 0)
     playbackController.current.drain(ids, () => {
       interactionLocked.current = false
+      setIsInteractionLocked(false)
       setIsPlaying(false)
       onComplete()
     })
@@ -148,6 +161,7 @@ export function useGameSession(
     const progress = collectAutomaticProgress(newSession, chapter)
     const finishOpening = () => playbackController.current.drain(progress.transmissionIds, () => {
       interactionLocked.current = false
+      setIsInteractionLocked(false)
       setIsPlaying(false)
       if (progress.reachedEnding) setPhase('end')
     })
@@ -155,6 +169,7 @@ export function useGameSession(
     setSessionState(progress.sessionState)
     showTransmissions(progress.transmissionIds)
     interactionLocked.current = progress.transmissionIds.length > 0
+    setIsInteractionLocked(progress.transmissionIds.length > 0)
     setIsPlaying(progress.transmissionIds.length > 0)
     const ready = initialiseAudio()
     if (ready === null) finishOpening()
@@ -163,7 +178,9 @@ export function useGameSession(
 
   const startSession = useCallback(() => {
     interactionLocked.current = false
+    setIsInteractionLocked(false)
     setIsPlaying(false)
+    setLastDecision(null)
     setPhase('mic-prompt')
   }, [])
   const submitResponse = useCallback((text: string) => {
@@ -172,9 +189,16 @@ export function useGameSession(
     }
 
     const result = classifyAndAdvance(text, sessionState, chapter)
+    if (captureDiagnostics && result.selectedBranch !== undefined && result.destinationNodeId !== undefined) {
+      setLastDecision({
+        classifierResult: result.classifierResult ?? null,
+        selectedBranch: result.selectedBranch,
+        destinationNodeId: result.destinationNodeId,
+      })
+    }
     setSessionState(result.sessionState)
     play(result.transmissionsToPlay, () => progressAutomaticNodes(result.sessionState))
-  }, [chapter, isPlaying, phase, play, progressAutomaticNodes, sessionState])
+  }, [captureDiagnostics, chapter, isPlaying, phase, play, progressAutomaticNodes, sessionState])
 
   const currentNode = chapter.nodes[sessionState.currentNodeId]
   const transmissionIds = transmissions.map(({ id }) => id)
@@ -185,11 +209,14 @@ export function useGameSession(
     inputMode: 'text',
     pttPhase: 'idle',
     isPlaying,
+    interactionLocked: isInteractionLocked,
+    playbackState: isPlaying ? 'playing' : 'idle',
     recoveryMessage: null,
     currentNode,
     transmissions,
     transmissionIds,
     transmissionText: transmissions.map(({ text }) => text).join('\n'),
+    lastDecision,
     startSession,
     beginPlaying,
     submitResponse,
