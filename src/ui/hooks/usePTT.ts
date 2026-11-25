@@ -57,7 +57,13 @@ export function usePTT({ source, recognizer, enabled, isPlaying, onTranscript, c
       setInputMode('text')
     }
     source.addEventListener('ptt:pressed', onPressed); source.addEventListener('ptt:released', onReleased); recognizer.onEvent(onRecognizerEvent)
-    return () => { source.removeEventListener('ptt:pressed', onPressed); source.removeEventListener('ptt:released', onReleased); clearTimer() }
+    if (!enabled && active.current) {
+      active.current = false; released.current = false; pendingTranscript.current = null; clearTimer(); recognizer.stop(); setPhase('idle')
+    }
+    return () => {
+      source.removeEventListener('ptt:pressed', onPressed); source.removeEventListener('ptt:released', onReleased); clearTimer()
+      if (active.current) { active.current = false; recognizer.stop(); setPhase('idle') }
+    }
   }, [captureDiagnostics, enabled, inputMode, isPlaying, onTranscript, recognizer, source])
   return { pttPhase, inputMode, recoveryMessage, lastTranscript, speechStatus, speechError, submissionAttempted, setInputMode, clearRecoveryMessage: () => setRecoveryMessage(null) }
 }

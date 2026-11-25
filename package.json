@@ -12,7 +12,8 @@
     "coverage": "vitest --run --coverage",
     "e2e": "playwright test",
     "audio:generate": "node scripts/generate-transmissions.mjs",
-    "audio:check": "node scripts/generate-transmissions.mjs --check"
+    "audio:check": "node scripts/generate-transmissions.mjs --check",
+    "audio:compare": "node scripts/audio-compare.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

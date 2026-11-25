@@ -1,59 +1,26 @@
 import { useCallback, useRef, useState } from 'react'
 import { AudioSystem, preloadTransmissions, type ITransmissionPlayer, type TransmissionManifest } from '../../audio/AudioSystem'
+import { createRadioVoiceProfile, DEFAULT_RADIO_TUNING, normalizeRadioTuning, type RadioTuningValues } from '../../audio/radioVoiceProfile'
+import { playRadioDisconnect } from '../../audio/radioDisconnect'
 import { StubAudioSystem } from '../../audio/StubAudioSystem'
 import transmissionManifest from '../../audio/transmissions.json'
 import { BrowserHAL } from '../../hal/BrowserHAL'
-import {
-  advanceAuto,
-  classifyAndAdvance,
-  createSession,
-} from '../../engine/narrativeEngine'
-import type {
-  Chapter_Definition,
-  NarrativeNode,
-  SessionState,
-} from '../../engine/types'
+import { advanceAuto, classifyAndAdvance, createSession } from '../../engine/narrativeEngine'
+import type { Chapter_Definition, NarrativeNode, SessionState } from '../../engine/types'
 import { PlaybackController } from '../playback/PlaybackController'
 
-export type GamePhase = 'start' | 'mic-prompt' | 'playing' | 'end'
-export type TextInputMode = 'text'
-export type IdlePTTPhase = 'idle'
+export type DeviceState = 'off' | 'booting' | 'playing' | 'disconnecting'
+export interface TransmissionDisplay { id: string; text: string }
+export interface DecisionDiagnostic { classifierResult: string | null; selectedBranch: string | 'DefaultBranch'; destinationNodeId: string }
+interface AutomaticProgress { sessionState: SessionState; transmissionIds: string[]; reachedEnding: boolean }
 
-export interface TransmissionDisplay {
-  id: string
-  text: string
-}
-export interface DecisionDiagnostic {
-  classifierResult: string | null
-  selectedBranch: string | 'DefaultBranch'
-  destinationNodeId: string
-}
-
-interface AutomaticProgress {
-  sessionState: SessionState
-  transmissionIds: string[]
-  reachedEnding: boolean
-}
-
-function collectAutomaticProgress(
-  initialSession: SessionState,
-  chapter: Chapter_Definition,
-): AutomaticProgress {
+function collectAutomaticProgress(initialSession: SessionState, chapter: Chapter_Definition): AutomaticProgress {
   let session = initialSession
   const transmissionIds: string[] = []
-
   while (true) {
     const node = chapter.nodes[session.currentNodeId]
-    if (node.kind === 'choice') {
-      transmissionIds.push(node.promptTransmissionId)
-      return { sessionState: session, transmissionIds, reachedEnding: false }
-    }
-
-    if (node.kind === 'ending') {
-      transmissionIds.push(node.transmissionId)
-      return { sessionState: session, transmissionIds, reachedEnding: true }
-    }
-
+    if (node.kind === 'choice') { transmissionIds.push(node.promptTransmissionId); return { sessionState: session, transmissionIds, reachedEnding: false } }
+    if (node.kind === 'ending') { transmissionIds.push(node.transmissionId); return { sessionState: session, transmissionIds, reachedEnding: true } }
     const result = advanceAuto(session, chapter)
     transmissionIds.push(...result.transmissionsToPlay)
     session = result.sessionState
@@ -61,166 +28,114 @@ function collectAutomaticProgress(
 }
 
 export interface GameSession {
-  phase: GamePhase
-  sessionState: SessionState
-  inputMode: TextInputMode
-  pttPhase: IdlePTTPhase
-  isPlaying: boolean
-  interactionLocked: boolean
-  playbackState: 'idle' | 'playing'
-  recoveryMessage: string | null
-  currentNode: NarrativeNode
-  transmissions: TransmissionDisplay[]
-  transmissionIds: string[]
-  transmissionText: string
-  lastDecision: DecisionDiagnostic | null
-  startSession: () => void
-  beginPlaying: () => void
-  submitResponse: (text: string) => void
+  deviceState: DeviceState; sessionState: SessionState; isPlaying: boolean; interactionLocked: boolean
+  playbackState: 'idle' | 'playing'; currentNode: NarrativeNode; transmissions: TransmissionDisplay[]
+  transmissionIds: string[]; transmissionText: string; lastDecision: DecisionDiagnostic | null
+  powerOn: () => void; powerOff: () => void; submitResponse: (text: string) => void
+  radioTuning: RadioTuningValues; setRadioTuning: (values: RadioTuningValues) => void; playRadioSample: () => void; resetRadioTuning: () => void
 }
 
-export function resolveTransmissionText(
-  transmissionId: string,
-  transmissionTextById: Readonly<Record<string, string>>,
-): string {
+export function resolveTransmissionText(transmissionId: string, transmissionTextById: Readonly<Record<string, string>>): string {
   const text = transmissionTextById[transmissionId]
   if (text === undefined) throw new Error(`Missing dialogue for transmission "${transmissionId}".`)
   return text
 }
-/**
- * Coordinates the narrative session and starts browser audio from Begin's
- * user gesture. Text transmissions remain available while clips preload.
- */
-export function useGameSession(
-  chapter: Chapter_Definition,
-  transmissionTextById: Readonly<Record<string, string>>,
-  captureDiagnostics = false,
-): GameSession {
+
+/** Controls one physical radio session. Every power cycle invalidates callbacks from the prior session. */
+export function useGameSession(chapter: Chapter_Definition, transmissionTextById: Readonly<Record<string, string>>, captureDiagnostics = false): GameSession {
   const playbackController = useRef(new PlaybackController())
   const audioContext = useRef<AudioContext | null>(null)
   const audioPlayer = useRef<ITransmissionPlayer | null>(null)
   const audioInitialisation = useRef<Promise<void> | null>(null)
+  const radioTuningRef = useRef<RadioTuningValues>(DEFAULT_RADIO_TUNING)
+  const disconnectPlayback = useRef<ReturnType<typeof playRadioDisconnect> | null>(null)
+  const lifecycle = useRef(0)
   const interactionLocked = useRef(false)
-  const [phase, setPhase] = useState<GamePhase>('start')
+  const [deviceState, setDeviceState] = useState<DeviceState>('off')
   const [sessionState, setSessionState] = useState<SessionState>(() => createSession(chapter))
   const [isPlaying, setIsPlaying] = useState(false)
   const [isInteractionLocked, setIsInteractionLocked] = useState(false)
   const [transmissions, setTransmissions] = useState<TransmissionDisplay[]>([])
   const [lastDecision, setLastDecision] = useState<DecisionDiagnostic | null>(null)
+  const [radioTuning, setRadioTuningState] = useState<RadioTuningValues>(DEFAULT_RADIO_TUNING)
 
-  const showTransmissions = useCallback((ids: string[]) => {
-    setTransmissions(ids.map((id) => ({ id, text: resolveTransmissionText(id, transmissionTextById) })))
-  }, [transmissionTextById])
+  const setRadioTuning = useCallback((values: RadioTuningValues) => {
+    const normalized = normalizeRadioTuning(values)
+    radioTuningRef.current = normalized
+    setRadioTuningState(normalized)
+    const player = audioPlayer.current
+    if (player instanceof AudioSystem) player.setRadioVoiceProfile(createRadioVoiceProfile(normalized))
+  }, [])
+  const resetRadioTuning = useCallback(() => setRadioTuning(DEFAULT_RADIO_TUNING), [setRadioTuning])
+  const playRadioSample = useCallback(() => {
+    const player = audioPlayer.current
+    if (player instanceof AudioSystem) player.playPreview('f92-01')
+  }, [])
 
-  const play = useCallback((ids: string[], onComplete: () => void) => {
-    showTransmissions(ids)
-    interactionLocked.current = ids.length > 0
-    setIsInteractionLocked(ids.length > 0)
-    setIsPlaying(ids.length > 0)
-    playbackController.current.drain(ids, () => {
-      interactionLocked.current = false
-      setIsInteractionLocked(false)
-      setIsPlaying(false)
-      onComplete()
-    })
-  }, [showTransmissions])
-
-  const progressAutomaticNodes = useCallback((initialSession: SessionState) => {
-    const progress = collectAutomaticProgress(initialSession, chapter)
-    setSessionState(progress.sessionState)
-    play(progress.transmissionIds, () => {
-      if (progress.reachedEnding) {
-        setPhase('end')
-      }
-    })
-  }, [chapter, play])
-
-  const initialiseAudio = useCallback((): Promise<void> | null => {
-    if (audioPlayer.current !== null) return null
+  const showTransmissions = useCallback((ids: string[]) => setTransmissions(ids.map((id) => ({ id, text: resolveTransmissionText(id, transmissionTextById) }))), [transmissionTextById])
+  const initialiseAudio = useCallback((): Promise<void> => {
+    if (audioPlayer.current !== null) return Promise.resolve()
     if (audioInitialisation.current !== null) return audioInitialisation.current
     if (new URL(window.location.href).searchParams.get('e2e') === '1') {
-      audioPlayer.current = new StubAudioSystem()
-      playbackController.current.setPlayer(audioPlayer.current)
-      return null
+      audioPlayer.current = new StubAudioSystem(); playbackController.current.setPlayer(audioPlayer.current); return Promise.resolve()
     }
-    if (typeof window.AudioContext !== 'function') return null
-    // Create and resume within Begin's gesture. Do not install the real player
-    // until every preload settles, preventing the opening from seeing an empty cache.
-    const context = new window.AudioContext()
-    audioContext.current = context
+    if (typeof window.AudioContext !== 'function') return Promise.resolve()
+    const context = new window.AudioContext(); audioContext.current = context
     audioInitialisation.current = (async () => {
-      if (context.state === 'suspended') {
-        try { await context.resume() } catch (error) { console.error('Could not resume audio context.', error) }
-      }
+      if (context.state === 'suspended') { try { await context.resume() } catch (error) { console.error('Could not resume audio context.', error) } }
       const buffers = await preloadTransmissions(transmissionManifest as TransmissionManifest, context)
-      audioPlayer.current = new AudioSystem(context, new BrowserHAL(context), buffers)
+      audioPlayer.current = new AudioSystem(context, new BrowserHAL(context), buffers, createRadioVoiceProfile(radioTuningRef.current))
       playbackController.current.setPlayer(audioPlayer.current)
     })()
     return audioInitialisation.current
   }, [])
-  const beginPlaying = useCallback(() => {
-    const newSession = createSession(chapter)
-    const progress = collectAutomaticProgress(newSession, chapter)
-    const finishOpening = () => playbackController.current.drain(progress.transmissionIds, () => {
-      interactionLocked.current = false
-      setIsInteractionLocked(false)
-      setIsPlaying(false)
-      if (progress.reachedEnding) setPhase('end')
-    })
-    setPhase('playing')
-    setSessionState(progress.sessionState)
-    showTransmissions(progress.transmissionIds)
-    interactionLocked.current = progress.transmissionIds.length > 0
-    setIsInteractionLocked(progress.transmissionIds.length > 0)
-    setIsPlaying(progress.transmissionIds.length > 0)
-    const ready = initialiseAudio()
-    if (ready === null) finishOpening()
-    else void ready.then(finishOpening)
-  }, [chapter, initialiseAudio, showTransmissions])
+  const unlock = useCallback(() => { void initialiseAudio() }, [initialiseAudio])
 
-  const startSession = useCallback(() => {
-    interactionLocked.current = false
-    setIsInteractionLocked(false)
-    setIsPlaying(false)
-    setLastDecision(null)
-    setPhase('mic-prompt')
+  const resetPlayback = useCallback(() => {
+    playbackController.current.cancel(); audioPlayer.current?.cancel?.()
+    interactionLocked.current = false; setIsInteractionLocked(false); setIsPlaying(false)
   }, [])
+  const powerOff = useCallback(() => {
+    lifecycle.current += 1; disconnectPlayback.current?.cancel(); disconnectPlayback.current = null; resetPlayback(); setDeviceState('off'); setTransmissions([]); setLastDecision(null)
+  }, [resetPlayback])
+  const finishEnding = useCallback((run: number) => {
+    if (run !== lifecycle.current) return
+    setDeviceState('disconnecting')
+    const playback = playRadioDisconnect(audioContext.current); disconnectPlayback.current = playback
+    void playback.completion.then(() => { if (run === lifecycle.current) powerOff() })
+  }, [powerOff])
+  const drain = useCallback((ids: string[], run: number, onComplete: () => void) => {
+    showTransmissions(ids); interactionLocked.current = ids.length > 0; setIsInteractionLocked(ids.length > 0); setIsPlaying(ids.length > 0)
+    playbackController.current.drain(ids, () => {
+      if (run !== lifecycle.current) return
+      interactionLocked.current = false; setIsInteractionLocked(false); setIsPlaying(false); onComplete()
+    })
+  }, [showTransmissions])
+  const progressAutomaticNodes = useCallback((initial: SessionState, run: number) => {
+    const progress = collectAutomaticProgress(initial, chapter); setSessionState(progress.sessionState)
+    drain(progress.transmissionIds, run, () => { if (progress.reachedEnding) finishEnding(run) })
+  }, [chapter, drain, finishEnding])
+  const powerOn = useCallback(() => {
+    if (deviceState !== 'off') return
+    const run = ++lifecycle.current
+    resetPlayback(); setLastDecision(null); setTransmissions([]); setSessionState(createSession(chapter)); setDeviceState('booting')
+    unlock()
+    void (async () => {
+      await new Promise<void>((resolve) => setTimeout(resolve, 500))
+      await initialiseAudio()
+      if (run !== lifecycle.current) return
+      const fresh = createSession(chapter); const progress = collectAutomaticProgress(fresh, chapter)
+      setSessionState(progress.sessionState); setDeviceState('playing')
+      drain(progress.transmissionIds, run, () => { if (progress.reachedEnding) finishEnding(run) })
+    })()
+  }, [chapter, deviceState, drain, finishEnding, initialiseAudio, resetPlayback, unlock])
   const submitResponse = useCallback((text: string) => {
-    if (interactionLocked.current || phase !== 'playing' || isPlaying || sessionState.complete) {
-      return
-    }
-
-    const result = classifyAndAdvance(text, sessionState, chapter)
-    if (captureDiagnostics && result.selectedBranch !== undefined && result.destinationNodeId !== undefined) {
-      setLastDecision({
-        classifierResult: result.classifierResult ?? null,
-        selectedBranch: result.selectedBranch,
-        destinationNodeId: result.destinationNodeId,
-      })
-    }
+    if (interactionLocked.current || deviceState !== 'playing' || isPlaying || sessionState.complete) return
+    const run = lifecycle.current; const result = classifyAndAdvance(text, sessionState, chapter)
+    if (captureDiagnostics && result.selectedBranch !== undefined && result.destinationNodeId !== undefined) setLastDecision({ classifierResult: result.classifierResult ?? null, selectedBranch: result.selectedBranch, destinationNodeId: result.destinationNodeId })
     setSessionState(result.sessionState)
-    play(result.transmissionsToPlay, () => progressAutomaticNodes(result.sessionState))
-  }, [captureDiagnostics, chapter, isPlaying, phase, play, progressAutomaticNodes, sessionState])
-
+    drain(result.transmissionsToPlay, run, () => progressAutomaticNodes(result.sessionState, run))
+  }, [captureDiagnostics, chapter, deviceState, drain, isPlaying, progressAutomaticNodes, sessionState])
   const currentNode = chapter.nodes[sessionState.currentNodeId]
-  const transmissionIds = transmissions.map(({ id }) => id)
-
-  return {
-    phase,
-    sessionState,
-    inputMode: 'text',
-    pttPhase: 'idle',
-    isPlaying,
-    interactionLocked: isInteractionLocked,
-    playbackState: isPlaying ? 'playing' : 'idle',
-    recoveryMessage: null,
-    currentNode,
-    transmissions,
-    transmissionIds,
-    transmissionText: transmissions.map(({ text }) => text).join('\n'),
-    lastDecision,
-    startSession,
-    beginPlaying,
-    submitResponse,
-  }
+  return { deviceState, sessionState, isPlaying, interactionLocked: isInteractionLocked, playbackState: isPlaying ? 'playing' : 'idle', currentNode, transmissions, transmissionIds: transmissions.map(({ id }) => id), transmissionText: transmissions.map(({ text }) => text).join('\n'), lastDecision, powerOn, powerOff, submitResponse, radioTuning, setRadioTuning, playRadioSample, resetRadioTuning }
 }

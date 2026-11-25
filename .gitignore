@@ -153,3 +153,6 @@ vite.config.ts.timestamp-*
 .DS_Store
 test-results/
 playwright-report/
+
+# Developer-only offline audio comparison output
+audio-compare/

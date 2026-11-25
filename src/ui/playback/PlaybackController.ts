@@ -10,6 +10,13 @@ export class PlaybackController {
     this.player = player
   }
 
+  /** Invalidates the active sequence and detaches its completion listener. */
+  cancel(): void {
+    ++this.runId
+    this.removeListener?.()
+    this.removeListener = null
+  }
+
   drain(ids: readonly string[], onComplete: () => void): void {
     const runId = ++this.runId
     this.removeListener?.()

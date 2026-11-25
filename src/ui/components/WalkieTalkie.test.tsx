@@ -14,7 +14,7 @@ function render(phase: 'idle' | 'recording' | 'processing' = 'idle') {
   root = createRoot(container)
   const bindPTTElement = vi.fn()
   act(() => root?.render(
-    <WalkieTalkie sessionState={{ currentNodeId: 'choice-one', branchHistory: [], complete: false, seed: 1 }} pttPhase={phase} isPlaying={false} inputMode="ptt" recoveryMessage={null} transmissionText="¿Hugo? ¿Me recibes?">
+    <WalkieTalkie sessionState={{ currentNodeId: 'choice-one', branchHistory: [], complete: false, seed: 1 }} pttPhase={phase} isPlaying={false} inputMode="ptt" recoveryMessage={null} transmissionText="¿Hugo? ¿Me recibes?" deviceState="playing" onPower={vi.fn()}>
       <RecordingIndicator pttPhase={phase} />
       <PTTButton pttPhase={phase} inputMode="ptt" isPlaying={false} bindPTTElement={bindPTTElement} />
     </WalkieTalkie>,

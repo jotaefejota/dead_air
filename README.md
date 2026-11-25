@@ -22,9 +22,9 @@ Vite prints the local development URL. No account, API key, database, server pro
 ## How to play
 
 1. Open the app in Chrome or another supported Chromium browser over HTTPS (or `localhost` during local development).
-2. Select **Begin** and allow microphone access if you want to use push-to-talk.
+2. Select **Encender radio** and allow microphone access if you want to use push-to-talk.
 3. Hold the **PTT button**, speak your response, then release it.
-4. If microphone access or Web Speech is unavailable, select or use the typed response fallback.
+4. If microphone access or Web Speech is unavailable, use the typed response fallback.
 5. Listen and follow the signal.
 
 One complete chapter is playable in under 10 minutes.
@@ -63,6 +63,10 @@ npm run audio:check
 
 `audio:generate` reads dialogue from the source JSON, uses `say` to create temporary AIFF audio, converts it to 128 kbps MP3 with `ffmpeg`, then records rounded `ffprobe` durations in the manifest. Existing MP3s remain untouched unless `--force` (or `--regenerate`) is supplied. The command validates that every transmission ID referenced by `chapter-*.json` has both a manifest entry and an MP3 asset. Use `--output-dir`, `--source`, `--manifest`, and `--content-dir` for local experiments without changing project files.
 
+### Provisional radio-audio quality
+
+The browser radio treatment is provisional. **Profile C** is the preferred current setting. Offline comparison currently finds the C1, C2, and C3 compressor variants near-identical, so they are not evidence of a meaningful compressor-quality difference. This implementation makes no claim to match a Motorola radio or any other specific device. Use `npm run audio:compare` for local inspection only; its WAV files and reports are disposable output under `audio-compare/`.
+
 ## Adding a chapter
 
 1. Add a `src/content/chapter-<id>.json` narrative definition using stable `tx-*` IDs.
@@ -81,7 +85,7 @@ npm run audio:check
 npm run e2e
 ```
 
-`npm run e2e` builds the production bundle and starts an isolated Vite preview server on `127.0.0.1:4175`. It only discovers `e2e/**/*.spec.ts`, so Vitest tests are never run by Playwright. The E2E suite uses `?e2e=1`, which replaces audio playback with zero-duration stubs.
+`npm run e2e` builds the production bundle and starts an isolated Vite preview server on `127.0.0.1:4175`. It only discovers `e2e/**/*.spec.ts`, so Vitest tests are never run by Playwright. The E2E suite uses `?e2e=1`, which replaces audio playback with zero-duration stubs. The physical power lifecycle has E2E coverage. Mocked Spanish PTT traversal coverage remains pending.
 
 ### Native-browser checks still require manual QA
 
@@ -89,7 +93,7 @@ Chromium automation cannot reliably exercise the operating-system microphone pro
 
 ## Repository hygiene
 
-`dist/`, `coverage/`, `test-results/`, `playwright-report/`, `node_modules/`, `.env*`, and `.DS_Store` are ignored. Never commit secrets. Generated MP3 assets under `public/audio/` and the checked-in transmission manifest are application content and are intentionally not ignored.
+`dist/`, `coverage/`, `test-results/`, `playwright-report/`, `audio-compare/`, `node_modules/`, `.env*`, and `.DS_Store` are ignored. `audio-compare/` contains disposable WAV renders and reports. Never commit secrets. Generated MP3 assets under `public/audio/` and the checked-in transmission manifest are application content and are intentionally not ignored.
 
 ## Publication gate
 

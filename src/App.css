@@ -91,3 +91,17 @@ button:disabled, input:disabled { cursor: not-allowed; opacity: .6; }
   .walkie-talkie__speaker span { height: 1.8rem; }
   .transmission { min-height: 6.7rem; padding: .8rem; }
 }
+
+.power-control { position: absolute; top: 1.1rem; right: 1.2rem; display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .6rem; border: .16rem solid #162119; border-radius: .45rem; color: #dceacd; background: #202b25; font: .68rem var(--mono); letter-spacing: .08em; cursor: pointer; }
+.power-led { width: .65rem; height: .65rem; border-radius: 50%; background: #4b1712; box-shadow: inset 0 0 .2rem #111; }
+.walkie-talkie--off .power-led { animation: power-led-pulse 1.4s ease-in-out infinite; background: #b53b27; box-shadow: 0 0 .55rem #e34c34, inset 0 0 .15rem #fff5; }
+.walkie-talkie--booting .power-led, .walkie-talkie--playing .power-led, .walkie-talkie--disconnecting .power-led { background: #b7eb8f; box-shadow: 0 0 .5rem #b7eb8f; }
+.walkie-talkie--off .transmission { color: #71806d; background: radial-gradient(ellipse at center, #1d291f, #111a14); }
+@keyframes power-led-pulse { 50% { opacity: .35; box-shadow: none; } }
+
+.radio-tuning { display: grid; gap: .6rem; padding: .8rem; border: 1px solid #75856f; background: #17231b; font: .75rem var(--mono); }
+.radio-tuning h2 { margin: 0; color: var(--phosphor); font: inherit; letter-spacing: .08em; text-transform: uppercase; }
+.radio-tuning label { display: grid; grid-template-columns: 1fr auto; gap: .3rem .8rem; align-items: center; }
+.radio-tuning input { grid-column: 1 / -1; width: 100%; padding: 0; accent-color: #b7eb8f; }
+.radio-tuning output { color: var(--phosphor); }
+.radio-tuning div { display: flex; flex-wrap: wrap; gap: .5rem; }

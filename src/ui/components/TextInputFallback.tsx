@@ -5,6 +5,7 @@ export interface TextInputFallbackProps {
   sessionComplete: boolean
   submitResponse: (text: string) => void
   onActivate?: () => void
+  disabled?: boolean
 }
 
 /**
@@ -15,9 +16,10 @@ export function TextInputFallback({
   sessionComplete,
   submitResponse,
   onActivate,
+  disabled = false,
 }: TextInputFallbackProps) {
   const [text, setText] = useState('')
-  const isDisabled = isPlaying || sessionComplete
+  const isDisabled = disabled || isPlaying || sessionComplete
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
