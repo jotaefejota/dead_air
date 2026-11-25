@@ -1,0 +1,112 @@
+{
+  "f92-01": {
+    "speaker": "Clara",
+    "text": "¿Hugo? ¿Me recibes? Estoy dentro de la casa. Tengo una escalera y un pasillo oscuro. Tú viste el plano. ¿Por dónde era la biblioteca? ¿Escalera o pasillo? Cambio.",
+    "delivery": "bajito, urgente"
+  },
+  "f92-02": {
+    "speaker": "Clara",
+    "text": "No te he entendido bien. Voy a probar el pasillo.",
+    "delivery": "decidida"
+  },
+  "f92-03": {
+    "speaker": "Clara",
+    "text": "Subo... Espera. ¡Desde aquí veo la puerta de la biblioteca, abajo! Buena idea, Hugo.",
+    "delivery": "agradecida"
+  },
+  "f92-04": {
+    "speaker": "Clara",
+    "text": "Voy por el pasillo... ¡Aquí está! La puerta de los libros. Gracias, Hugo, estaba hecha un lío.",
+    "delivery": "aliviada"
+  },
+  "f92-05": {
+    "speaker": "Clara",
+    "text": "Ya estoy dentro. ¡Qué de libros! Oye... espera. Tú no eres Hugo. ¿Quién eres?",
+    "delivery": "sorpresa"
+  },
+  "f92-06": {
+    "speaker": "Clara",
+    "text": "¿De 2026? ¡Venga ya! Estamos en 1992. Mi padre no para de hablar de las Olimpiadas de Barcelona... ¿Lo dices en serio?",
+    "delivery": "incredulidad"
+  },
+  "f92-07": {
+    "speaker": "Clara",
+    "text": "Vale... no sé quién eres, pero has acertado. Y necesito un guía.",
+    "delivery": "franca"
+  },
+  "f92-08": {
+    "speaker": "Clara",
+    "text": "Qué raro. No sé cómo has entrado en nuestro canal. Pero me has ayudado, y me fío de ti.",
+    "delivery": "agradecida"
+  },
+  "f92-09": {
+    "speaker": "Clara",
+    "text": "Hugo y yo buscamos unos papeles para salvar el jardín. Van a talarlo para hacer un supermercado. Aquí viven hasta erizos. Hay libros por todas partes y un escritorio. ¿Dónde miro primero?",
+    "delivery": "rápido, claro"
+  },
+  "f92-10": {
+    "speaker": "Clara",
+    "text": "Voy a mirar los libros... ¡Un diario! Pone que dejó unas fotos y una carta en el escritorio.",
+    "delivery": "entusiasmada"
+  },
+  "f92-11": {
+    "speaker": "Clara",
+    "text": "Abro el cajón... ¡Fotos y una carta! Dice que el diario está entre los libros de jardinería.",
+    "delivery": "entusiasmada"
+  },
+  "f92-12": {
+    "speaker": "Clara",
+    "text": "No te he oído bien. Empiezo por los libros.",
+    "delivery": "breve"
+  },
+  "f92-13": {
+    "speaker": "Clara",
+    "text": "¡Lo tenemos todo! El diario, las fotos y la carta. El dueño quería que este jardín siguiera siendo para los niños y los animales. ¡Podemos enseñárselo a los vecinos!",
+    "delivery": "alegría"
+  },
+  "f92-14": {
+    "speaker": "Clara",
+    "text": "Espera... Hay un maletín larguísimo detrás de la mesa. Vacío. Como de guitarra.",
+    "delivery": "curiosidad"
+  },
+  "f92-15": {
+    "speaker": "Clara",
+    "text": "¡Calla! Ha llegado un coche. Hay un hombre que no conozco... y lleva otro maletín igual. Está entrando. ¿Escondo los papeles aquí o me los llevo al jardín?",
+    "delivery": "susurro y urgencia"
+  },
+  "f92-16": {
+    "speaker": "Clara",
+    "text": "Vale. Los escondo detrás de los libros y salgo por la puerta de atrás.",
+    "delivery": "resuelta"
+  },
+  "f92-17": {
+    "speaker": "Clara",
+    "text": "¡Ya estoy fuera! Hugo está conmigo. El hombre ha entrado en la biblioteca... Oigo cómo abre el maletín. ¿Qué será?",
+    "delivery": "susurro"
+  },
+  "f92-18": {
+    "speaker": "Clara",
+    "text": "Nos vamos. Mañana volveremos con ayuda. ¡Gracias, cambio y corto!",
+    "delivery": "aliviada"
+  },
+  "f92-19": {
+    "speaker": "Clara",
+    "text": "¡Sí! Los llevo al escondite del jardín. Hugo me espera junto al limonero.",
+    "delivery": "resuelta"
+  },
+  "f92-20": {
+    "speaker": "Clara",
+    "text": "¡Los hemos guardado! El hombre está en la ventana... Nos ha visto. Espera... ¡Nos está saludando!",
+    "delivery": "sorpresa"
+  },
+  "f92-21": {
+    "speaker": "Clara",
+    "text": "Qué raro. Bueno, mañana enseñamos esto a los vecinos. ¡Gracias, cambio y corto!",
+    "delivery": "aliviada"
+  },
+  "f92-22": {
+    "speaker": "Clara",
+    "text": "No sé si es mejor esconderlos dentro o salir. Voy al jardín con los papeles; está más cerca de Hugo.",
+    "delivery": "breve"
+  }
+}

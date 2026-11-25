@@ -14,6 +14,7 @@ type RecognitionErrorEventLike = { error?: string }
 interface RecognitionLike {
   interimResults: boolean
   continuous: boolean
+  lang: string
   onresult: ((event: RecognitionResultEventLike) => void) | null
   onstart: (() => void) | null
   onend: (() => void) | null
@@ -46,6 +47,7 @@ export class SpeechRecognizer implements ISpeechRecognizer {
     const recognition = new this.recognitionConstructor()
     const sessionId = ++this.sessionId
     this.recognition = recognition
+    recognition.lang = 'es-ES'
     recognition.interimResults = false
     recognition.continuous = false
     const emitCurrent = (event: SpeechRecognizerEvent) => {

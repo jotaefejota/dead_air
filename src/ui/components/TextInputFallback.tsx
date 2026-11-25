@@ -32,7 +32,7 @@ export function TextInputFallback({
 
   return (
     <form onSubmit={handleSubmit}>
-      <label htmlFor="text-response">Your response</label>
+      <label htmlFor="text-response">Tu respuesta</label>
       <input
         id="text-response"
         name="response"
@@ -44,7 +44,7 @@ export function TextInputFallback({
         autoComplete="off"
       />
       <button type="submit" disabled={isDisabled}>
-        Transmit
+        Transmitir
       </button>
     </form>
   )

@@ -14,7 +14,7 @@ function render(phase: 'idle' | 'recording' | 'processing' = 'idle') {
   root = createRoot(container)
   const bindPTTElement = vi.fn()
   act(() => root?.render(
-    <WalkieTalkie sessionState={{ currentNodeId: 'choice-one', branchHistory: [], complete: false, seed: 1 }} pttPhase={phase} isPlaying={false} inputMode="ptt" recoveryMessage={null} transmissionText="A signal arrives.">
+    <WalkieTalkie sessionState={{ currentNodeId: 'choice-one', branchHistory: [], complete: false, seed: 1 }} pttPhase={phase} isPlaying={false} inputMode="ptt" recoveryMessage={null} transmissionText="¿Hugo? ¿Me recibes?">
       <RecordingIndicator pttPhase={phase} />
       <PTTButton pttPhase={phase} inputMode="ptt" isPlaying={false} bindPTTElement={bindPTTElement} />
     </WalkieTalkie>,
@@ -34,9 +34,9 @@ describe('WalkieTalkie', () => {
     render()
     expect(container?.querySelector('.walkie-talkie__antenna')).not.toBeNull()
     expect(container?.querySelectorAll('.walkie-talkie__speaker span')).toHaveLength(14)
-    expect(container?.textContent).toContain('A signal arrives.')
-    expect(container?.textContent).toContain('Channel ready.')
-    expect(container?.querySelector('.ptt-button')?.textContent).toContain('Hold to talk')
+    expect(container?.textContent).toContain('¿Hugo? ¿Me recibes?')
+    expect(container?.textContent).toContain('Canal preparado.')
+    expect(container?.querySelector('.ptt-button')?.textContent).toContain('Mantén pulsado para hablar')
   })
 
   it('distinguishes recording and processing controls and shows the indicator only while recording', () => {

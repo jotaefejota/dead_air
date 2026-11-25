@@ -1,0 +1,80 @@
+{
+  "effects": {
+    "power_click": {
+      "description": "clic al encender walkie"
+    },
+    "radio_static_short": {
+      "description": "ráfaga leve de estática"
+    },
+    "wood_stairs": {
+      "description": "escalones de madera"
+    },
+    "wood_steps": {
+      "description": "pasos en suelo de madera"
+    },
+    "door_creak": {
+      "description": "bisagras de una puerta"
+    },
+    "books_rustle": {
+      "description": "libros moviéndose"
+    },
+    "drawer_open": {
+      "description": "cajón de madera"
+    },
+    "car_arrives": {
+      "description": "motor de coche deteniéndose"
+    },
+    "gravel_steps": {
+      "description": "pasos sobre grava"
+    },
+    "papers_rustle": {
+      "description": "papeles moviéndose"
+    },
+    "latches_two": {
+      "description": "dos cierres de maletín"
+    },
+    "running_leaves": {
+      "description": "pisadas rápidas sobre hojas"
+    }
+  },
+  "cuesByTransmission": {
+    "f92-01": [
+      "power_click",
+      "radio_static_short"
+    ],
+    "f92-03": [
+      "wood_stairs"
+    ],
+    "f92-04": [
+      "wood_steps"
+    ],
+    "f92-05": [
+      "door_creak"
+    ],
+    "f92-10": [
+      "books_rustle"
+    ],
+    "f92-11": [
+      "drawer_open"
+    ],
+    "f92-15": [
+      "car_arrives",
+      "gravel_steps"
+    ],
+    "f92-16": [
+      "papers_rustle"
+    ],
+    "f92-17": [
+      "latches_two"
+    ],
+    "f92-18": [
+      "radio_static_short"
+    ],
+    "f92-19": [
+      "running_leaves"
+    ],
+    "f92-21": [
+      "radio_static_short"
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { stationNineChapter, stationNineTransmissions } from './content/chapter-01'
+import { frecuencia92Chapter, frecuencia92Transmissions } from './content/chapter-01'
 import { BrowserHAL } from './hal/BrowserHAL'
 import { SpeechRecognizer } from './speech/SpeechRecognizer'
 import { EndScreen } from './ui/components/EndScreen'
@@ -14,7 +14,7 @@ import { usePTT } from './ui/hooks/usePTT'
 import './App.css'
 function App() {
   const diagnosticsEnabled = new URLSearchParams(window.location.search).get('debugVoice') === '1'
-  const game = useGameSession(stationNineChapter, stationNineTransmissions, diagnosticsEnabled)
+  const game = useGameSession(frecuencia92Chapter, frecuencia92Transmissions, diagnosticsEnabled)
   const hal = useMemo(() => new BrowserHAL(null), [])
   const recognizer = useMemo(() => new SpeechRecognizer(), [])
   const ptt = usePTT({
@@ -33,7 +33,7 @@ function App() {
     }} />
   }
   if (game.phase === 'end' || game.sessionState.complete) {
-    const conclusion = game.currentNode.kind === 'ending' ? stationNineTransmissions[game.currentNode.transmissionId] : ''
+    const conclusion = game.currentNode.kind === 'ending' ? frecuencia92Transmissions[game.currentNode.transmissionId] : ''
     return <EndScreen conclusion={conclusion} onReplay={game.startSession} />
   }
   return <WalkieTalkie
@@ -57,20 +57,20 @@ function App() {
       submitResponse={game.submitResponse}
       onActivate={ptt.clearRecoveryMessage}
     />
-    {diagnosticsEnabled && <aside aria-label="Voice diagnostics" data-testid="voice-diagnostics">
-      <h2>Voice diagnostics</h2>
+    {diagnosticsEnabled && <aside aria-label="Diagnóstico de voz" data-testid="voice-diagnostics">
+      <h2>Diagnóstico de voz</h2>
       <dl>
-        <dt>Current node ID</dt><dd>{game.sessionState.currentNodeId}</dd>
-        <dt>PTT phase</dt><dd>{ptt.pttPhase}</dd>
-        <dt>Speech recognition status</dt><dd>{ptt.speechStatus}</dd>
-        <dt>Speech recognition error</dt><dd>{ptt.speechError ?? 'null'}</dd>
-        <dt>Last transcript</dt><dd>{ptt.lastTranscript ?? 'null'}</dd>
-        <dt>Submission attempted</dt><dd>{String(ptt.submissionAttempted)}</dd>
-        <dt>Interaction lock</dt><dd>{String(game.interactionLocked)}</dd>
-        <dt>Playback state</dt><dd>{game.playbackState}</dd>
-        <dt>Classifier result</dt><dd>{game.lastDecision?.classifierResult ?? 'null'}</dd>
-        <dt>Selected branch</dt><dd>{game.lastDecision?.selectedBranch ?? 'null'}</dd>
-        <dt>Destination node ID</dt><dd>{game.lastDecision?.destinationNodeId ?? 'null'}</dd>
+        <dt>ID del nodo actual</dt><dd>{game.sessionState.currentNodeId}</dd>
+        <dt>Estado PTT</dt><dd>{ptt.pttPhase}</dd>
+        <dt>Estado del reconocimiento de voz</dt><dd>{ptt.speechStatus}</dd>
+        <dt>Error del reconocimiento de voz</dt><dd>{ptt.speechError ?? 'null'}</dd>
+        <dt>Última transcripción</dt><dd>{ptt.lastTranscript ?? 'null'}</dd>
+        <dt>Intento de envío</dt><dd>{String(ptt.submissionAttempted)}</dd>
+        <dt>Bloqueo de interacción</dt><dd>{String(game.interactionLocked)}</dd>
+        <dt>Estado de reproducción</dt><dd>{game.playbackState}</dd>
+        <dt>Resultado del clasificador</dt><dd>{game.lastDecision?.classifierResult ?? 'null'}</dd>
+        <dt>Rama seleccionada</dt><dd>{game.lastDecision?.selectedBranch ?? 'null'}</dd>
+        <dt>ID del nodo de destino</dt><dd>{game.lastDecision?.destinationNodeId ?? 'null'}</dd>
       </dl>
     </aside>}
   </WalkieTalkie>

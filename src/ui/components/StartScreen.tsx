@@ -8,7 +8,7 @@ export function StartScreen({ startSession }: StartScreenProps) {
     <section aria-labelledby="start-screen-heading">
       <h1 id="start-screen-heading">Dead Air</h1>
       <button type="button" onClick={startSession}>
-        Begin
+        Empezar
       </button>
     </section>
   )

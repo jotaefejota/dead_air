@@ -28,9 +28,9 @@ describe('EndScreen', () => {
   it('shows the supplied narrative conclusion and a replay action', () => {
     const conclusion = 'You switch off the radio and hear one last click from the old road.'
     const { container } = renderEndScreen(conclusion)
-    expect(container.textContent).toContain('Transmission ended')
+    expect(container.textContent).toContain('Transmisión terminada')
     expect(container.textContent).toContain(conclusion)
-    expect(container.querySelector('button')?.textContent).toBe('Play again')
+    expect(container.querySelector('button')?.textContent).toBe('Jugar de nuevo')
   })
   it('calls onReplay when the player chooses to play again', () => {
     const onReplay = vi.fn()

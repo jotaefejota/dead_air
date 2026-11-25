@@ -55,7 +55,7 @@ describe('usePTT', () => {
     expect(container?.textContent).toBe('processing|ptt|')
     act(() => vi.advanceTimersByTime(3000))
     expect(onTranscript).not.toHaveBeenCalled()
-    expect(container?.textContent).toBe('idle|ptt|No response detected — try again or switch to text')
+    expect(container?.textContent).toBe('idle|ptt|No se ha detectado respuesta. Inténtalo de nuevo o cambia al modo texto.')
   })
 
   it('submits a transcript that arrives after release and before the timeout', () => {

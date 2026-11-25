@@ -1,0 +1,280 @@
+{
+  "id": "frecuencia-92",
+  "title": "Frecuencia 92",
+  "locale": "es-ES",
+  "startNodeId": "choice-route",
+  "nodes": {
+    "choice-route": {
+      "id": "choice-route",
+      "kind": "choice",
+      "promptTransmissionId": "f92-01",
+      "branches": [
+        {
+          "intents": [
+            {
+              "label": "stairs",
+              "keywords": [
+                "escalera",
+                "sube",
+                "subir",
+                "arriba",
+                "escalones",
+                "por la escalera"
+              ]
+            }
+          ],
+          "targetNodeId": "path-stairs"
+        },
+        {
+          "intents": [
+            {
+              "label": "hallway",
+              "keywords": [
+                "pasillo",
+                "pasillo oscuro",
+                "recto",
+                "por el pasillo",
+                "abajo",
+                "corredor"
+              ]
+            }
+          ],
+          "targetNodeId": "path-hallway"
+        }
+      ],
+      "defaultBranch": {
+        "targetNodeId": "path-hallway",
+        "clarificationTransmissionId": "f92-02"
+      }
+    },
+    "path-stairs": {
+      "id": "path-stairs",
+      "kind": "dialogue",
+      "transmissions": [
+        "f92-03"
+      ],
+      "nextNodeId": "converge-room"
+    },
+    "path-hallway": {
+      "id": "path-hallway",
+      "kind": "dialogue",
+      "transmissions": [
+        "f92-04"
+      ],
+      "nextNodeId": "converge-room"
+    },
+    "converge-room": {
+      "id": "converge-room",
+      "kind": "convergence",
+      "transmissions": [],
+      "nextNodeId": "choice-identity"
+    },
+    "choice-identity": {
+      "id": "choice-identity",
+      "kind": "choice",
+      "promptTransmissionId": "f92-05",
+      "branches": [
+        {
+          "intents": [
+            {
+              "label": "future",
+              "keywords": [
+                "2026",
+                "dos mil veintiséis",
+                "futuro",
+                "treinta y cuatro años",
+                "34 años",
+                "otro tiempo"
+              ]
+            }
+          ],
+          "targetNodeId": "identity-future"
+        },
+        {
+          "intents": [
+            {
+              "label": "help",
+              "keywords": [
+                "ayudar",
+                "te ayudo",
+                "quiero ayudar",
+                "no soy hugo",
+                "no soy Hugo",
+                "soy otra persona"
+              ]
+            }
+          ],
+          "targetNodeId": "identity-help"
+        }
+      ],
+      "defaultBranch": {
+        "targetNodeId": "identity-help",
+        "clarificationTransmissionId": "f92-08"
+      }
+    },
+    "identity-future": {
+      "id": "identity-future",
+      "kind": "dialogue",
+      "transmissions": [
+        "f92-06",
+        "f92-07"
+      ],
+      "nextNodeId": "converge-mission"
+    },
+    "identity-help": {
+      "id": "identity-help",
+      "kind": "dialogue",
+      "transmissions": [
+        "f92-08"
+      ],
+      "nextNodeId": "converge-mission"
+    },
+    "converge-mission": {
+      "id": "converge-mission",
+      "kind": "convergence",
+      "transmissions": [],
+      "nextNodeId": "choice-search"
+    },
+    "choice-search": {
+      "id": "choice-search",
+      "kind": "choice",
+      "promptTransmissionId": "f92-09",
+      "branches": [
+        {
+          "intents": [
+            {
+              "label": "books",
+              "keywords": [
+                "libros",
+                "estantería",
+                "estanterias",
+                "estanterías",
+                "diario",
+                "librería"
+              ]
+            }
+          ],
+          "targetNodeId": "search-books"
+        },
+        {
+          "intents": [
+            {
+              "label": "desk",
+              "keywords": [
+                "escritorio",
+                "mesa",
+                "cajón",
+                "cajones",
+                "mueble"
+              ]
+            }
+          ],
+          "targetNodeId": "search-desk"
+        }
+      ],
+      "defaultBranch": {
+        "targetNodeId": "search-books",
+        "clarificationTransmissionId": "f92-12"
+      }
+    },
+    "search-books": {
+      "id": "search-books",
+      "kind": "dialogue",
+      "transmissions": [
+        "f92-10"
+      ],
+      "nextNodeId": "converge-find"
+    },
+    "search-desk": {
+      "id": "search-desk",
+      "kind": "dialogue",
+      "transmissions": [
+        "f92-11"
+      ],
+      "nextNodeId": "converge-find"
+    },
+    "converge-find": {
+      "id": "converge-find",
+      "kind": "convergence",
+      "transmissions": [
+        "f92-13",
+        "f92-14"
+      ],
+      "nextNodeId": "choice-escape"
+    },
+    "choice-escape": {
+      "id": "choice-escape",
+      "kind": "choice",
+      "promptTransmissionId": "f92-15",
+      "branches": [
+        {
+          "intents": [
+            {
+              "label": "inside",
+              "keywords": [
+                "dentro",
+                "casa",
+                "biblioteca",
+                "libros",
+                "esconde ahí",
+                "esconder dentro",
+                "ahí mismo"
+              ]
+            }
+          ],
+          "targetNodeId": "escape-inside"
+        },
+        {
+          "intents": [
+            {
+              "label": "garden",
+              "keywords": [
+                "jardín",
+                "jardin",
+                "fuera",
+                "sal",
+                "salir",
+                "limonero",
+                "llévatelos",
+                "llevarlos"
+              ]
+            }
+          ],
+          "targetNodeId": "escape-garden"
+        }
+      ],
+      "defaultBranch": {
+        "targetNodeId": "escape-garden",
+        "clarificationTransmissionId": "f92-22"
+      }
+    },
+    "escape-inside": {
+      "id": "escape-inside",
+      "kind": "dialogue",
+      "transmissions": [
+        "f92-16",
+        "f92-17"
+      ],
+      "nextNodeId": "ending-inside"
+    },
+    "escape-garden": {
+      "id": "escape-garden",
+      "kind": "dialogue",
+      "transmissions": [
+        "f92-19",
+        "f92-20"
+      ],
+      "nextNodeId": "ending-garden"
+    },
+    "ending-inside": {
+      "id": "ending-inside",
+      "kind": "ending",
+      "transmissionId": "f92-18"
+    },
+    "ending-garden": {
+      "id": "ending-garden",
+      "kind": "ending",
+      "transmissionId": "f92-21"
+    }
+  }
+}

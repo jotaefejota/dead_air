@@ -16,9 +16,9 @@ export function MicPermissionPrompt({ microphone, onComplete }: MicPermissionPro
   return (
     <main>
       <h1>Dead Air</h1>
-      <p>Microphone access lets you answer transmissions by holding push-to-talk.</p>
-      <button type="button" onClick={requestAccess}>Grant access</button>
-      <button type="button" onClick={() => onComplete('text')}>Continue in text mode</button>
+      <p>Permite el acceso al micrófono para responder a las transmisiones manteniendo pulsado el botón para hablar.</p>
+      <button type="button" onClick={requestAccess}>Permitir acceso</button>
+      <button type="button" onClick={() => onComplete('text')}>Continuar en modo texto</button>
     </main>
   )
 }

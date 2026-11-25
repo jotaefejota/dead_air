@@ -82,5 +82,17 @@
   "tx-21-you-switch-off-the-radio-and-hear-one-last-click-from-the-road": {
     "file": "tx-21-you-switch-off-the-radio-and-hear-one-last-click-from-the-road.mp3",
     "durationMs": 4110
+  },
+  "f92-01": {
+    "file": "f92-01.mp3",
+    "durationMs": 10281
+  },
+  "f92-02": {
+    "file": "f92-02.mp3",
+    "durationMs": 3003
+  },
+  "f92-03": {
+    "file": "f92-03.mp3",
+    "durationMs": 5783
   }
 }

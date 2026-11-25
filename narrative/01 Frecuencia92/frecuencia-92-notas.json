@@ -1,0 +1,17 @@
+{
+  "approvedNarrativeVersion": "draft-v4-review",
+  "primaryChoices": [
+    "choice-route",
+    "choice-search",
+    "choice-escape"
+  ],
+  "additionalShortExchange": "choice-identity (not counted as a consequential decision)",
+  "runtimeAI": false,
+  "authoringNotes": [
+    "All transcriptions spoken by Clara; environmental sounds are separate cues.",
+    "The future exchange only claims 2026 when said by the player; otherwise no temporal revelation is forced.",
+    "Both endings explicitly confirm Clara and Hugo are safe; case contents and owner remain unknown.",
+    "No location-based requirement."
+  ],
+  "productionGuidance": "Audio files should be regenerated after editorial approval; do not overwrite existing assets until approved."
+}

@@ -83,7 +83,9 @@ export function resolveTransmissionText(
   transmissionId: string,
   transmissionTextById: Readonly<Record<string, string>>,
 ): string {
-  return transmissionTextById[transmissionId] ?? transmissionId
+  const text = transmissionTextById[transmissionId]
+  if (text === undefined) throw new Error(`Missing dialogue for transmission "${transmissionId}".`)
+  return text
 }
 /**
  * Coordinates the narrative session and starts browser audio from Begin's

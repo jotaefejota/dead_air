@@ -40,7 +40,7 @@ export function usePTT({ source, recognizer, enabled, isPlaying, onTranscript, c
       released.current = true; setPhase('processing'); recognizer.stop(); finishWithTranscript()
       if (!submitted.current) timer.current = setTimeout(() => {
         if (!active.current || submitted.current) return
-        active.current = false; setPhase('idle'); setRecoveryMessage('No response detected — try again or switch to text')
+        active.current = false; setPhase('idle'); setRecoveryMessage('No se ha detectado respuesta. Inténtalo de nuevo o cambia al modo texto.')
       }, 3000)
     }
     const onRecognizerEvent = (event: SpeechRecognizerEvent) => {

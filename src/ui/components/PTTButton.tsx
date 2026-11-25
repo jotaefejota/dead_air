@@ -8,9 +8,9 @@ export interface PTTButtonProps {
 }
 
 const labels: Record<PTTPhase, string> = {
-  idle: 'Hold to talk',
-  recording: 'Recording — release to send',
-  processing: 'Processing response…',
+  idle: 'Mantén pulsado para hablar',
+  recording: 'Grabando — suelta para enviar',
+  processing: 'Procesando respuesta…',
 }
 
 /** Physical-style control whose pointer events are routed through the browser HAL. */

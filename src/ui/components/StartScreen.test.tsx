@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { StartScreen } from './StartScreen'
 
 describe('StartScreen', () => {
-  it('renders Begin and starts the session when clicked', () => {
+  it('renders Spanish start copy and starts the session when clicked', () => {
     const startSession = vi.fn()
     const container = document.createElement('div')
     document.body.append(container)
@@ -15,7 +15,7 @@ describe('StartScreen', () => {
     })
 
     const beginButton = container.querySelector('button')
-    expect(beginButton?.textContent).toBe('Begin')
+    expect(beginButton?.textContent).toBe('Empezar')
 
     act(() => {
       beginButton?.click()
