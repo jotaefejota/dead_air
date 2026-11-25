@@ -94,5 +94,81 @@
   "f92-03": {
     "file": "f92-03.mp3",
     "durationMs": 5783
+  },
+  "f92-04": {
+    "file": "f92-04.mp3",
+    "durationMs": 6358
+  },
+  "f92-05": {
+    "file": "f92-05.mp3",
+    "durationMs": 5255
+  },
+  "f92-06": {
+    "file": "f92-06.mp3",
+    "durationMs": 9040
+  },
+  "f92-07": {
+    "file": "f92-07.mp3",
+    "durationMs": 4060
+  },
+  "f92-08": {
+    "file": "f92-08.mp3",
+    "durationMs": 5099
+  },
+  "f92-09": {
+    "file": "f92-09.mp3",
+    "durationMs": 10944
+  },
+  "f92-10": {
+    "file": "f92-10.mp3",
+    "durationMs": 5139
+  },
+  "f92-11": {
+    "file": "f92-11.mp3",
+    "durationMs": 5244
+  },
+  "f92-12": {
+    "file": "f92-12.mp3",
+    "durationMs": 2724
+  },
+  "f92-13": {
+    "file": "f92-13.mp3",
+    "durationMs": 9735
+  },
+  "f92-14": {
+    "file": "f92-14.mp3",
+    "durationMs": 5034
+  },
+  "f92-15": {
+    "file": "f92-15.mp3",
+    "durationMs": 8838
+  },
+  "f92-16": {
+    "file": "f92-16.mp3",
+    "durationMs": 3907
+  },
+  "f92-17": {
+    "file": "f92-17.mp3",
+    "durationMs": 6729
+  },
+  "f92-18": {
+    "file": "f92-18.mp3",
+    "durationMs": 4663
+  },
+  "f92-19": {
+    "file": "f92-19.mp3",
+    "durationMs": 4297
+  },
+  "f92-20": {
+    "file": "f92-20.mp3",
+    "durationMs": 5962
+  },
+  "f92-21": {
+    "file": "f92-21.mp3",
+    "durationMs": 5541
+  },
+  "f92-22": {
+    "file": "f92-22.mp3",
+    "durationMs": 5928
   }
 }

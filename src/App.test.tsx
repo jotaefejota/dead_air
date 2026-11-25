@@ -108,7 +108,14 @@ describe('real-audio preload gate', () => {
     class DeferredAudioContext {
       destination = {} as AudioDestinationNode
       state: AudioContextState = 'running'
-      createBufferSource = vi.fn(() => ({ connect: vi.fn(), start: vi.fn(), onended: null }))
+      createBufferSource = vi.fn(() => {
+        const source: { connect: ReturnType<typeof vi.fn>; start: () => void; onended: (() => void) | null } = {
+          connect: vi.fn(),
+          start: () => source.onended?.(),
+          onended: null,
+        }
+        return source
+      })
       createWaveShaper = () => ({ connect: vi.fn(), curve: null })
       createBiquadFilter = () => ({ connect: vi.fn(), frequency: { value: 0 }, Q: { value: 0 }, type: 'lowpass' })
       decodeAudioData = vi.fn().mockResolvedValue({} as AudioBuffer)
