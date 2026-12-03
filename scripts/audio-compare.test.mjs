@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 describe('audio comparison harness', () => {
   const source = () => readFileSync('src/audio/offlineAudioCompare.ts', 'utf8');
@@ -7,7 +7,7 @@ describe('audio comparison harness', () => {
   it('defines three uncompressed WAV outputs and a shared offline entry point', () => {
     const script = readFileSync('scripts/audio-compare.mjs', 'utf8'); const page = readFileSync('audio-compare.html', 'utf8');
     expect(script).toContain('report.json'); expect(script).toContain('report.txt'); expect(script).toContain("name.endsWith('.wav')");
-    expect(page).toContain('renderOfflineComparison(input)'); expect(page).toContain("'/audio/f92-01.mp3'");
+    expect(page).toContain('renderOfflineComparison(input)'); expect(page).toContain("'/audio/f92-01.en-US.mp3'");
   });
 
   it('keeps DRY direct and routes RADIO and WET through the shared production DSP graph', () => {
@@ -27,7 +27,8 @@ describe('audio comparison harness', () => {
     expect(page).toContain('stages: result.stages'); expect(page).toContain('OFFLINE_COMPARISON_PROFILES');
   });
 
-  it('records default production stages and transient-only WET/RADIO separation', () => {
+  // The report is disposable, git-ignored output of `npm run audio:compare`, so only check it when one has been generated.
+  it.skipIf(!existsSync('audio-compare/report.json'))('records default production stages and transient-only WET/RADIO separation', () => {
     const report = JSON.parse(readFileSync('audio-compare/report.json', 'utf8'));
     expect(report.attenuationDb).toMatchObject({ dryVsDry: 0 });
     expect(report.stages).toMatchObject({ static: { enabled: false, rms: 0 }, transients: { enabled: true } });

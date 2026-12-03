@@ -11,8 +11,7 @@
     "test": "vitest --run",
     "coverage": "vitest --run --coverage",
     "e2e": "playwright test",
-    "audio:generate": "node scripts/generate-transmissions.mjs",
-    "audio:check": "node scripts/generate-transmissions.mjs --check",
+    "audio:check": "node scripts/check-audio.mjs",
     "audio:compare": "node scripts/audio-compare.mjs"
   },
   "dependencies": {
