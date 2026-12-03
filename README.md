@@ -22,10 +22,11 @@ Vite prints the local development URL. No account, API key, database, server pro
 ## How to play
 
 1. Open the app in Chrome or another supported Chromium browser over HTTPS (or `localhost` during local development).
-2. Select **Encender radio** and allow microphone access if you want to use push-to-talk.
-3. Hold the **PTT button**, speak your response, then release it.
-4. If microphone access or Web Speech is unavailable, use the typed response fallback.
-5. Listen and follow the signal.
+2. Choose English (default) or Español while the radio is off. The selected locale controls captions, recognition, intent vocabulary, and F92 audio.
+3. Turn on the radio and allow microphone access if you want to use push-to-talk.
+4. Hold the **PTT button**, speak your response, then release it.
+5. If microphone access or Web Speech is unavailable, use the typed response fallback.
+6. Listen and follow the signal.
 
 One complete chapter is playable in under 10 minutes.
 
@@ -45,7 +46,7 @@ Automated checks do not prove physical microphone hardware, operating-system per
 
 ## Transmission audio workflow
 
-The spoken dialogue source lives in `src/content/transmissions.json`. Chapter JSON files only reference its stable `tx-*` IDs. Generated MP3 files live in `public/audio/`, and `src/audio/transmissions.json` is the generated-asset manifest. Do not put dialogue text in the manifest or edit generated filenames by hand.
+Frecuencia 92 has an immutable Spanish source under `narrative/01 Frecuencia92/`; runtime packs in `src/content/locales.ts` select English or Spanish captions, intent terms, and locale-suffixed externally produced assets. The legacy spoken dialogue source lives in `src/content/transmissions.json`. Chapter JSON files only reference its stable `tx-*` IDs. Generated MP3 files live in `public/audio/`, and `src/audio/transmissions.json` is the generated-asset manifest. Do not put dialogue text in the manifest or edit generated filenames by hand.
 
 ```sh
 # Generate every missing clip, preserve existing MP3s, and refresh manifest durations

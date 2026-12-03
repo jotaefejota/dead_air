@@ -3,7 +3,6 @@ import { AudioSystem, preloadTransmissions, type ITransmissionPlayer, type Trans
 import { createRadioVoiceProfile, DEFAULT_RADIO_TUNING, normalizeRadioTuning, type RadioTuningValues } from '../../audio/radioVoiceProfile'
 import { playRadioDisconnect } from '../../audio/radioDisconnect'
 import { StubAudioSystem } from '../../audio/StubAudioSystem'
-import transmissionManifest from '../../audio/transmissions.json'
 import { BrowserHAL } from '../../hal/BrowserHAL'
 import { advanceAuto, classifyAndAdvance, createSession } from '../../engine/narrativeEngine'
 import type { Chapter_Definition, NarrativeNode, SessionState } from '../../engine/types'
@@ -42,7 +41,7 @@ export function resolveTransmissionText(transmissionId: string, transmissionText
 }
 
 /** Controls one physical radio session. Every power cycle invalidates callbacks from the prior session. */
-export function useGameSession(chapter: Chapter_Definition, transmissionTextById: Readonly<Record<string, string>>, captureDiagnostics = false): GameSession {
+export function useGameSession(chapter: Chapter_Definition, transmissionTextById: Readonly<Record<string, string>>, manifest: TransmissionManifest, captureDiagnostics = false): GameSession {
   const playbackController = useRef(new PlaybackController())
   const audioContext = useRef<AudioContext | null>(null)
   const audioPlayer = useRef<ITransmissionPlayer | null>(null)
@@ -83,12 +82,12 @@ export function useGameSession(chapter: Chapter_Definition, transmissionTextById
     const context = new window.AudioContext(); audioContext.current = context
     audioInitialisation.current = (async () => {
       if (context.state === 'suspended') { try { await context.resume() } catch (error) { console.error('Could not resume audio context.', error) } }
-      const buffers = await preloadTransmissions(transmissionManifest as TransmissionManifest, context)
+      const buffers = await preloadTransmissions(manifest, context)
       audioPlayer.current = new AudioSystem(context, new BrowserHAL(context), buffers, createRadioVoiceProfile(radioTuningRef.current))
       playbackController.current.setPlayer(audioPlayer.current)
     })()
     return audioInitialisation.current
-  }, [])
+  }, [manifest])
   const unlock = useCallback(() => { void initialiseAudio() }, [initialiseAudio])
 
   const resetPlayback = useCallback(() => {

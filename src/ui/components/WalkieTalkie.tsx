@@ -2,32 +2,7 @@ import type { ReactNode } from 'react'
 import type { SessionState } from '../../engine/types'
 import type { InputMode, PTTPhase } from '../hooks/usePTT'
 import type { DeviceState } from '../hooks/useGameSession'
-
-export interface WalkieTalkieProps {
-  sessionState: SessionState; pttPhase: PTTPhase; isPlaying: boolean; inputMode: InputMode; recoveryMessage: string | null
-  transmissionText: string; deviceState: DeviceState; onPower: () => void; children: ReactNode
-}
-function statusLabel(deviceState: DeviceState, pttPhase: PTTPhase, isPlaying: boolean, inputMode: InputMode, recoveryMessage: string | null) {
-  if (deviceState === 'off') return 'Radio apagada.'
-  if (deviceState === 'booting') return 'Iniciando frecuencia…'
-  if (deviceState === 'disconnecting') return 'Desconectando canal…'
-  if (recoveryMessage) return recoveryMessage
-  if (isPlaying) return 'Recibiendo transmisión…'
-  if (pttPhase === 'recording') return 'Grabando — mantén el botón pulsado.'
-  if (pttPhase === 'processing') return 'Procesando respuesta…'
-  return inputMode === 'text' ? 'Canal de texto preparado.' : 'Canal preparado.'
-}
-
-/** Decorative radio housing with its physical power control. */
-export function WalkieTalkie({ sessionState, pttPhase, isPlaying, inputMode, recoveryMessage, transmissionText, deviceState, onPower, children }: WalkieTalkieProps) {
-  const isOff = deviceState === 'off'
-  return <main className={`walkie-talkie walkie-talkie--${deviceState}`} aria-labelledby="game-title" data-current-node={sessionState.currentNodeId} data-device-state={deviceState}>
-    <div className="walkie-talkie__antenna" aria-hidden="true" />
-    <button type="button" className="power-control" aria-label={isOff ? 'Encender radio' : 'Apagar radio'} aria-pressed={!isOff} onClick={onPower}>POWER <span className="power-led" aria-hidden="true" /></button>
-    <header className="walkie-talkie__brand"><p className="eyebrow">Frecuencia 92</p><h1 id="game-title">Dead Air</h1></header>
-    <section className="walkie-talkie__speaker" aria-label="Rejilla del altavoz">{Array.from({ length: 14 }, (_, index) => <span key={index} aria-hidden="true" />)}</section>
-    <section className="walkie-talkie__screen transmission" aria-live="polite" aria-label="Transmisión actual"><h2>Transmisión entrante</h2>{transmissionText ? transmissionText.split('\n').map((line, index) => <p key={`${index}-${line}`}>{line}</p>) : <p>{isOff ? 'Sin alimentación.' : 'Esperando una señal…'}</p>}</section>
-    <p className={`walkie-talkie__status walkie-talkie__status--${pttPhase}`} role="status">{statusLabel(deviceState, pttPhase, isPlaying, inputMode, recoveryMessage)}</p>
-    <div className="walkie-talkie__controls" aria-disabled={isOff}>{children}</div>
-  </main>
-}
+const fallbackUi: Readonly<Record<string, string>> = { powerOn: 'Encender radio', powerOff: 'Apagar radio', off: 'Radio apagada.', booting: 'Iniciando frecuencia…', disconnecting: 'Desconectando canal…', receiving: 'Recibiendo transmisión…', recording: 'Grabando — mantén el botón pulsado.', processing: 'Procesando respuesta…', textReady: 'Canal de texto preparado.', ready: 'Canal preparado.', frequency: 'Frecuencia 92', speaker: 'Rejilla del altavoz', transmission: 'Transmisión actual', incoming: 'Transmisión entrante', noPower: 'Sin alimentación.', waiting: 'Esperando una señal…' }
+export interface WalkieTalkieProps { sessionState: SessionState; pttPhase: PTTPhase; isPlaying: boolean; inputMode: InputMode; recoveryMessage: string | null; transmissionText: string; deviceState: DeviceState; onPower: () => void; ui?: Readonly<Record<string, string>>; children: ReactNode }
+function statusLabel(deviceState: DeviceState, pttPhase: PTTPhase, isPlaying: boolean, inputMode: InputMode, recoveryMessage: string | null, ui: Readonly<Record<string, string>>) { if (deviceState === 'off') return ui.off; if (deviceState === 'booting') return ui.booting; if (deviceState === 'disconnecting') return ui.disconnecting; if (recoveryMessage) return recoveryMessage; if (isPlaying) return ui.receiving; if (pttPhase === 'recording') return ui.recording; if (pttPhase === 'processing') return ui.processing; return inputMode === 'text' ? ui.textReady : ui.ready }
+export function WalkieTalkie({ sessionState, pttPhase, isPlaying, inputMode, recoveryMessage, transmissionText, deviceState, onPower, ui = fallbackUi, children }: WalkieTalkieProps) { const isOff = deviceState === 'off'; return <main className={`walkie-talkie walkie-talkie--${deviceState}`} aria-labelledby="game-title" data-current-node={sessionState.currentNodeId} data-device-state={deviceState}><div className="walkie-talkie__antenna" aria-hidden="true" /><button type="button" className="power-control" aria-label={isOff ? ui.powerOn : ui.powerOff} aria-pressed={!isOff} onClick={onPower}>POWER <span className="power-led" aria-hidden="true" /></button><header className="walkie-talkie__brand"><p className="eyebrow">{ui.frequency}</p><h1 id="game-title">Dead Air</h1></header><section className="walkie-talkie__speaker" aria-label={ui.speaker}>{Array.from({ length: 14 }, (_, index) => <span key={index} aria-hidden="true" />)}</section><section className="walkie-talkie__screen transmission" aria-live="polite" aria-label={ui.transmission}><h2>{ui.incoming}</h2>{transmissionText ? transmissionText.split('\n').map((line, index) => <p key={`${index}-${line}`}>{line}</p>) : <p>{isOff ? ui.noPower : ui.waiting}</p>}</section><p className={`walkie-talkie__status walkie-talkie__status--${pttPhase}`} role="status">{statusLabel(deviceState, pttPhase, isPlaying, inputMode, recoveryMessage, ui)}</p><div className="walkie-talkie__controls" aria-disabled={isOff}>{children}</div></main> }

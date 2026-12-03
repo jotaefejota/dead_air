@@ -37,7 +37,7 @@ async function reachInsideEnding() {
 
 describe('physical radio application flow', () => {
   it('starts OFF with disabled controls and powers through the boot delay', async () => {
-    vi.useFakeTimers(); window.history.replaceState({}, '', '/?e2e=1'); renderApp()
+    vi.useFakeTimers(); window.history.replaceState({}, '', '/?e2e=1&locale=es-ES'); renderApp()
     expect(container?.querySelector('[aria-label="Encender radio"]')).not.toBeNull()
     expect((container?.querySelector('input') as HTMLInputElement).disabled).toBe(true)
     await powerOn()
@@ -45,7 +45,7 @@ describe('physical radio application flow', () => {
     expect(container?.textContent).toContain('¿Hugo? ¿Me recibes?')
   })
   it('manual POWER off invalidates boot callbacks and starts a fresh session', async () => {
-    vi.useFakeTimers(); window.history.replaceState({}, '', '/?e2e=1'); renderApp()
+    vi.useFakeTimers(); window.history.replaceState({}, '', '/?e2e=1&locale=es-ES'); renderApp()
     act(() => (container?.querySelector('[aria-label="Encender radio"]') as HTMLButtonElement).click())
     act(() => (container?.querySelector('[aria-label="Apagar radio"]') as HTMLButtonElement).click())
     await act(async () => { await vi.advanceTimersByTimeAsync(500) })
@@ -54,12 +54,12 @@ describe('physical radio application flow', () => {
     expect(container?.querySelector('main')?.getAttribute('data-current-node')).toBe('choice-route')
   })
   it('keeps voice diagnostics during powered play', async () => {
-    vi.useFakeTimers(); window.history.replaceState({}, '', '/?e2e=1&debugVoice=1'); renderApp(); await powerOn()
+    vi.useFakeTimers(); window.history.replaceState({}, '', '/?e2e=1&locale=es-ES&debugVoice=1'); renderApp(); await powerOn()
     submitResponse('unmatched words'); await act(async () => { await vi.runOnlyPendingTimersAsync() })
-    expect(container?.querySelector('[data-testid="voice-diagnostics"]')?.textContent).toContain('Rama seleccionadaDefaultBranch')
+    expect(container?.querySelector('[data-testid="voice-diagnostics"]')?.textContent).toContain('Selected branchDefaultBranch')
   })
   it('cancels a disconnect on manual POWER off and ignores its late completion after a new power-on', async () => {
-    vi.useFakeTimers(); window.history.replaceState({}, '', '/?e2e=1'); renderApp(); await powerOn()
+    vi.useFakeTimers(); window.history.replaceState({}, '', '/?e2e=1&locale=es-ES'); renderApp(); await powerOn()
     await reachInsideEnding()
     expect(container?.querySelector('main')?.getAttribute('data-device-state')).toBe('disconnecting')
     const staleDisconnect = disconnects[0]
@@ -73,7 +73,7 @@ describe('physical radio application flow', () => {
     expect(container?.querySelector('main')?.getAttribute('data-device-state')).toBe('playing')
   })
   it('auto-powers off only after the terminal disconnect completes', async () => {
-    vi.useFakeTimers(); window.history.replaceState({}, '', '/?e2e=1'); renderApp(); await powerOn()
+    vi.useFakeTimers(); window.history.replaceState({}, '', '/?e2e=1&locale=es-ES'); renderApp(); await powerOn()
     await reachInsideEnding()
     expect(container?.querySelector('main')?.getAttribute('data-device-state')).toBe('disconnecting')
 

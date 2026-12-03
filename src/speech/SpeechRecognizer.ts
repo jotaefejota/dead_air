@@ -30,7 +30,9 @@ export class SpeechRecognizer implements ISpeechRecognizer {
   private readonly unavailable: boolean
   private readonly recognitionConstructor: RecognitionConstructor | null
   private sessionId = 0
-  constructor() {
+  private readonly locale: string
+  constructor(locale = 'en-US') {
+    this.locale = locale
     const browserWindow = window as Window & typeof globalThis & {
       SpeechRecognition?: RecognitionConstructor
       webkitSpeechRecognition?: RecognitionConstructor
@@ -47,7 +49,7 @@ export class SpeechRecognizer implements ISpeechRecognizer {
     const recognition = new this.recognitionConstructor()
     const sessionId = ++this.sessionId
     this.recognition = recognition
-    recognition.lang = 'es-ES'
+    recognition.lang = this.locale
     recognition.interimResults = false
     recognition.continuous = false
     const emitCurrent = (event: SpeechRecognizerEvent) => {

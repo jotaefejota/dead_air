@@ -6,9 +6,9 @@ export type InputMode = 'ptt' | 'text'
 export type SpeechRecognitionStatus = 'unknown' | 'started' | 'ended' | 'unavailable' | 'permission-denied' | 'error'
 interface UsePTTOptions {
   source: IPTTSource; recognizer: ISpeechRecognizer; enabled: boolean; isPlaying: boolean
-  onTranscript: (text: string) => void; captureDiagnostics?: boolean
+  onTranscript: (text: string) => void; recoveryNoResponse?: string; captureDiagnostics?: boolean
 }
-export function usePTT({ source, recognizer, enabled, isPlaying, onTranscript, captureDiagnostics = false }: UsePTTOptions) {
+export function usePTT({ source, recognizer, enabled, isPlaying, onTranscript, recoveryNoResponse = 'No se ha detectado respuesta. Inténtalo de nuevo o cambia al modo texto.', captureDiagnostics = false }: UsePTTOptions) {
   const [pttPhase, setPTTPhase] = useState<PTTPhase>('idle')
   const [inputMode, setInputMode] = useState<InputMode>('ptt')
   const [recoveryMessage, setRecoveryMessage] = useState<string | null>(null)
@@ -40,7 +40,7 @@ export function usePTT({ source, recognizer, enabled, isPlaying, onTranscript, c
       released.current = true; setPhase('processing'); recognizer.stop(); finishWithTranscript()
       if (!submitted.current) timer.current = setTimeout(() => {
         if (!active.current || submitted.current) return
-        active.current = false; setPhase('idle'); setRecoveryMessage('No se ha detectado respuesta. Inténtalo de nuevo o cambia al modo texto.')
+        active.current = false; setPhase('idle'); setRecoveryMessage(recoveryNoResponse)
       }, 3000)
     }
     const onRecognizerEvent = (event: SpeechRecognizerEvent) => {
@@ -64,6 +64,6 @@ export function usePTT({ source, recognizer, enabled, isPlaying, onTranscript, c
       source.removeEventListener('ptt:pressed', onPressed); source.removeEventListener('ptt:released', onReleased); clearTimer()
       if (active.current) { active.current = false; recognizer.stop(); setPhase('idle') }
     }
-  }, [captureDiagnostics, enabled, inputMode, isPlaying, onTranscript, recognizer, source])
+  }, [captureDiagnostics, enabled, inputMode, isPlaying, onTranscript, recognizer, recoveryNoResponse, source])
   return { pttPhase, inputMode, recoveryMessage, lastTranscript, speechStatus, speechError, submissionAttempted, setInputMode, clearRecoveryMessage: () => setRecoveryMessage(null) }
 }

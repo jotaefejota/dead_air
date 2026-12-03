@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 async function powerOn(page: Page) {
-  await page.goto('/?e2e=1')
+  await page.goto('/?e2e=1&locale=es-ES')
   await expect(page.getByRole('button', { name: 'Transmitir' })).toBeDisabled()
   await page.getByRole('button', { name: 'Encender radio' }).click()
   await expect(page.getByRole('main')).toHaveAttribute('data-device-state', 'playing')
