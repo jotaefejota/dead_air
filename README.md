@@ -142,11 +142,15 @@ DEAD AIR was built with Kiro as a spec-driven, test-gated workflow. Everything b
 
 **Implementation and testing.** Kiro agents implemented tasks milestone by milestone, delegating work to sub-agents and running an independent validation pass on substantial changes. The design's correctness properties became property-based tests in `src/engine/__tests__/` (for example, that an unmatched answer always takes the default branch, that classification ignores letter case, and that classification is a pure function). Kiro also built the audio-generation tooling in `scripts/`, the power-lifecycle state machine, and the `?debugVoice=1` diagnostics used to investigate speech recognition on iOS Safari. Lint, unit tests, end-to-end tests and the audio integrity check gated each milestone.
 
-## Physical radio: explored, not shipped
+## Physical radio: explored, not shipped yet
 
-We explored connecting a real vintage handheld radio to the experience. **That is not part of the submitted MVP, and no physical-radio integration is demonstrated or claimed.** DEAD AIR runs entirely in the browser.
+During development, we explored how Dead Air could be played using a real vintage walkie-talkie. The proposed setup uses a second, compatible radio connected to a Mac via an AIOC (All-In-One Cable) USB interface. This interface provides bidirectional audio and software-controlled Push-to-Talk (PTT) through a Kenwood K1 two-pin accessory connector.
 
-The groundwork is the hardware abstraction layer (`src/hal/types.ts`), which separates push-to-talk, microphone and audio output from the story logic so a hardware backend could replace the browser one later. No hardware code exists in this repository.
+The player could use a vintage walkie-talkie, while a more modern radio acts as the computer-connected base station, provided both radios share compatible frequencies and modulation.
+
+The existing architecture separates the narrative engine from audio input, playback and speech recognition. Physical radio support would therefore primarily require an alternative audio transport layer and a local hardware bridge to manage radio transmission, reception and PTT control, without changing the core narrative engine or story structure.
+
+This approach was researched but not implemented or validated with physical hardware. The current MVP recreates the walkie-talkie experience entirely in the browser.
 
 ## Developer tooling
 
@@ -163,13 +167,6 @@ node scripts/generate-elevenlabs-f92.mjs --locale batch                  # every
 **Audio integrity.** `npm run audio:check` (`scripts/check-audio.mjs`) needs no credentials or network. It confirms that every line in the approved dialogue has an entry in `src/audio/f92-locales.json` and a real MP3 for both languages, that the files are named `<id>.<locale>.mp3`, and that `public/audio/` contains nothing else.
 
 **Audio comparison.** `npm run audio:compare` renders disposable before/after WAV files of one shipped clip to `audio-compare/` (git-ignored) for listening tests.
-
-## Known limitations
-
-- **Safari and iOS voice input** is not confirmed to work end to end; typed input is the reliable path there.
-- **Radio sound is provisional.** The ElevenLabs clips already carry a phone-style filter, and the app adds light compression and band-limiting on top. We make no claim that it matches any specific real device.
-- **Sound-effect cues** in `frecuencia-92-efectos.json` are metadata only; they are not played or spoken.
-- One chapter only.
 
 ## License and credits
 
