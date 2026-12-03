@@ -76,13 +76,14 @@ describe('AudioSystem', () => {
       { type: 'highpass', frequency: { value: 250 }, Q: { value: 0.7 } },
       { type: 'lowpass', frequency: { value: 3600 }, Q: { value: 0.7 } },
     ]);
-    expect(mocks.gains[0].gain.value).toBe(0.8);
+    expect(mocks.gains[1].gain.value).toBe(0.8);
     expect(mocks.compressors[0]).toMatchObject({ threshold: { value: -24 }, knee: { value: 12 }, ratio: { value: 2.5 }, attack: { value: .012 }, release: { value: .18 } });
     expect(mocks.sources[0].connect).toHaveBeenCalledWith(mocks.compressors[0]);
     expect(mocks.compressors[0].connect).toHaveBeenCalledWith(mocks.distortions[0]);
     expect(mocks.distortions[0].connect).toHaveBeenCalledWith(mocks.filters[0]);
     expect(mocks.filters[0].connect).toHaveBeenCalledWith(mocks.filters[1]);
-    expect(mocks.filters[1].connect).toHaveBeenCalledWith(mocks.gains[0]);
+    expect(mocks.filters[1].connect).toHaveBeenCalledWith(mocks.gains[1]);
+    expect(mocks.gains[1].connect).toHaveBeenCalledWith(mocks.gains[0]);
     expect(mocks.gains[0].connect).toHaveBeenCalledWith(mocks.destination);
   });
   it('places short procedural transients outside speech and waits for release before completion', () => {

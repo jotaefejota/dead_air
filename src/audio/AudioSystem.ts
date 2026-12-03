@@ -73,10 +73,15 @@ export class AudioSystem extends EventTarget implements ITransmissionPlayer {
   private staticBuffer: AudioBuffer | null = null;
   private readonly transientRoutes = new Map<AudioBufferSourceNode, Set<TransientRoute>>();
   private readonly audioContext: AudioContext;
-  private readonly audioOutput: AudioOutput;
   private readonly buffers: ReadonlyMap<string, AudioBuffer>;
+  private readonly outputGain: GainNode;
   private effects: RadioVoiceProfile;
-  constructor(audioContext: AudioContext, audioOutput: AudioOutput, buffers: ReadonlyMap<string, AudioBuffer>, effects: Readonly<RadioVoiceProfile> = DEFAULT_RADIO_VOICE_PROFILE) { super(); this.audioContext = audioContext; this.audioOutput = audioOutput; this.buffers = buffers; this.effects = { ...effects }; }
+  constructor(audioContext: AudioContext, audioOutput: AudioOutput, buffers: ReadonlyMap<string, AudioBuffer>, effects: Readonly<RadioVoiceProfile> = DEFAULT_RADIO_VOICE_PROFILE) {
+    super(); this.audioContext = audioContext; this.buffers = buffers; this.effects = { ...effects };
+    this.outputGain = audioContext.createGain(); this.outputGain.gain.value = 1; this.outputGain.connect(audioOutput.getDestination());
+  }
+  /** Sets the listener volume without altering the radio voice profile or playback lifecycle. */
+  setVolume(volume: number): void { this.outputGain.gain.value = clamp(volume, 0, 1); }
   enqueue(transmissionId: string): boolean {
     if (this.queue.length >= QUEUE_CAPACITY) { console.warn(`Transmission queue is full; rejected "${transmissionId}".`); return false; }
     this.queue.push(transmissionId); if (!this.isPlaying) this.playCurrent(); return true;
@@ -117,7 +122,7 @@ export class AudioSystem extends EventTarget implements ITransmissionPlayer {
   }
   private createSource(buffer: AudioBuffer): AudioBufferSourceNode {
     const source = this.audioContext.createBufferSource(); source.buffer = buffer;
-    const nodes = createRadioProcessingGraph(this.audioContext, source, this.audioOutput.getDestination(), this.effects);
+    const nodes = createRadioProcessingGraph(this.audioContext, source, this.outputGain, this.effects);
     this.activeProcessing.add(nodes);
     (source as AudioBufferSourceNode & { __radioProcessing?: ProcessingNodes }).__radioProcessing = nodes;
     source.addEventListener('ended', () => { this.activeProcessing.delete(nodes); this.stopStatic(source); this.stopTransients(source); }, { once: true });
@@ -130,7 +135,7 @@ export class AudioSystem extends EventTarget implements ITransmissionPlayer {
     const duration = kind === 'start' ? TRANSMISSION_START_TRANSIENT_SECONDS : TRANSMISSION_RELEASE_TRANSIENT_SECONDS;
     const buffer = this.createTransientBuffer(kind, duration);
     const source = this.audioContext.createBufferSource(); const gain = this.audioContext.createGain();
-    source.buffer = buffer; gain.gain.value = 1; source.connect(gain); gain.connect(this.audioOutput.getDestination());
+    source.buffer = buffer; gain.gain.value = 1; source.connect(gain); gain.connect(this.outputGain);
     const route = { source, gain }; const routes = this.transientRoutes.get(mainSource) ?? new Set<TransientRoute>();
     routes.add(route); this.transientRoutes.set(mainSource, routes);
     source.onended = () => { routes.delete(route); if (routes.size === 0) this.transientRoutes.delete(mainSource); source.disconnect(); gain.disconnect(); onEnded?.(); };
@@ -158,7 +163,7 @@ export class AudioSystem extends EventTarget implements ITransmissionPlayer {
     const filter = this.audioContext.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 2_000; filter.Q.value = 0.7;
     const gain = this.audioContext.createGain(); gain.gain.value = 0;
     const analyser = this.findProcessing(mainSource)?.analyser ?? this.audioContext.createAnalyser();
-    source.connect(filter); filter.connect(gain); gain.connect(this.audioOutput.getDestination());
+    source.connect(filter); filter.connect(gain); gain.connect(this.outputGain);
     const route: StaticRoute = { source, filter, gain, analyser, timer: null, lastBurstAt: -Infinity };
     this.staticRoutes.set(mainSource, route);
     source.start();

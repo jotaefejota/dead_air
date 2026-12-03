@@ -14,7 +14,7 @@ function render(phase: 'idle' | 'recording' | 'processing' = 'idle') {
   root = createRoot(container)
   const bindPTTElement = vi.fn()
   act(() => root?.render(
-    <WalkieTalkie sessionState={{ currentNodeId: 'choice-one', branchHistory: [], complete: false, seed: 1 }} pttPhase={phase} isPlaying={false} inputMode="ptt" recoveryMessage={null} transmissionText="¿Hugo? ¿Me recibes?" deviceState="playing" onPower={vi.fn()}>
+    <WalkieTalkie sessionState={{ currentNodeId: 'choice-one', branchHistory: [], complete: false, seed: 1 }} pttPhase={phase} isPlaying={false} inputMode="ptt" recoveryMessage={null} transmissionText="¿Hugo? ¿Me recibes?" deviceState="playing" onPower={vi.fn()} volume={1} onVolume={vi.fn()} captionsVisible>
       <RecordingIndicator pttPhase={phase} />
       <PTTButton pttPhase={phase} inputMode="ptt" isPlaying={false} bindPTTElement={bindPTTElement} />
     </WalkieTalkie>,
@@ -32,10 +32,10 @@ afterEach(() => {
 describe('WalkieTalkie', () => {
   it('renders the radio shell, readable transmission, and ready state', () => {
     render()
-    expect(container?.querySelector('.walkie-talkie__antenna')).not.toBeNull()
-    expect(container?.querySelectorAll('.walkie-talkie__speaker span')).toHaveLength(14)
+    expect(container?.querySelector('.radio-art img')).not.toBeNull()
+    expect(container?.querySelector('.power-control')).not.toBeNull()
     expect(container?.textContent).toContain('¿Hugo? ¿Me recibes?')
-    expect(container?.textContent).toContain('Canal preparado.')
+    expect(container?.textContent).toContain('Channel ready.')
     expect(container?.querySelector('.ptt-button')?.textContent).toContain('Mantén pulsado para hablar')
   })
 

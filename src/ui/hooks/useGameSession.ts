@@ -8,7 +8,7 @@ import { advanceAuto, classifyAndAdvance, createSession } from '../../engine/nar
 import type { Chapter_Definition, NarrativeNode, SessionState } from '../../engine/types'
 import { PlaybackController } from '../playback/PlaybackController'
 
-export type DeviceState = 'off' | 'booting' | 'playing' | 'disconnecting'
+export type DeviceState = 'off' | 'booting' | 'playing' | 'disconnecting' | 'ending'
 export interface TransmissionDisplay { id: string; text: string }
 export interface DecisionDiagnostic { classifierResult: string | null; selectedBranch: string | 'DefaultBranch'; destinationNodeId: string }
 interface AutomaticProgress { sessionState: SessionState; transmissionIds: string[]; reachedEnding: boolean }
@@ -30,8 +30,8 @@ export interface GameSession {
   deviceState: DeviceState; sessionState: SessionState; isPlaying: boolean; interactionLocked: boolean
   playbackState: 'idle' | 'playing'; currentNode: NarrativeNode; transmissions: TransmissionDisplay[]
   transmissionIds: string[]; transmissionText: string; lastDecision: DecisionDiagnostic | null
-  powerOn: () => void; powerOff: () => void; submitResponse: (text: string) => void
-  radioTuning: RadioTuningValues; setRadioTuning: (values: RadioTuningValues) => void; playRadioSample: () => void; resetRadioTuning: () => void
+  powerOn: () => void; powerOff: () => void; replay: () => void; submitResponse: (text: string) => void
+  radioTuning: RadioTuningValues; setRadioTuning: (values: RadioTuningValues) => void; volume: number; setVolume: (volume: number) => void; playRadioSample: () => void; resetRadioTuning: () => void
 }
 
 export function resolveTransmissionText(transmissionId: string, transmissionTextById: Readonly<Record<string, string>>): string {
@@ -57,6 +57,12 @@ export function useGameSession(chapter: Chapter_Definition, transmissionTextById
   const [transmissions, setTransmissions] = useState<TransmissionDisplay[]>([])
   const [lastDecision, setLastDecision] = useState<DecisionDiagnostic | null>(null)
   const [radioTuning, setRadioTuningState] = useState<RadioTuningValues>(DEFAULT_RADIO_TUNING)
+  const [volume, setVolumeState] = useState(1)
+  const setVolume = useCallback((value: number) => {
+    const normalized = Math.min(1, Math.max(0, value)); setVolumeState(normalized)
+    const player = audioPlayer.current
+    if (player instanceof AudioSystem) player.setVolume(normalized)
+  }, [])
 
   const setRadioTuning = useCallback((values: RadioTuningValues) => {
     const normalized = normalizeRadioTuning(values)
@@ -83,11 +89,12 @@ export function useGameSession(chapter: Chapter_Definition, transmissionTextById
     audioInitialisation.current = (async () => {
       if (context.state === 'suspended') { try { await context.resume() } catch (error) { console.error('Could not resume audio context.', error) } }
       const buffers = await preloadTransmissions(manifest, context)
-      audioPlayer.current = new AudioSystem(context, new BrowserHAL(context), buffers, createRadioVoiceProfile(radioTuningRef.current))
+      const player = new AudioSystem(context, new BrowserHAL(context), buffers, createRadioVoiceProfile(radioTuningRef.current))
+      player.setVolume(volume); audioPlayer.current = player
       playbackController.current.setPlayer(audioPlayer.current)
     })()
     return audioInitialisation.current
-  }, [manifest])
+  }, [manifest, volume])
   const unlock = useCallback(() => { void initialiseAudio() }, [initialiseAudio])
 
   const resetPlayback = useCallback(() => {
@@ -101,8 +108,8 @@ export function useGameSession(chapter: Chapter_Definition, transmissionTextById
     if (run !== lifecycle.current) return
     setDeviceState('disconnecting')
     const playback = playRadioDisconnect(audioContext.current); disconnectPlayback.current = playback
-    void playback.completion.then(() => { if (run === lifecycle.current) powerOff() })
-  }, [powerOff])
+    void playback.completion.then(() => { if (run === lifecycle.current) { disconnectPlayback.current = null; setDeviceState('ending') } })
+  }, [])
   const drain = useCallback((ids: string[], run: number, onComplete: () => void) => {
     showTransmissions(ids); interactionLocked.current = ids.length > 0; setIsInteractionLocked(ids.length > 0); setIsPlaying(ids.length > 0)
     playbackController.current.drain(ids, () => {
@@ -115,7 +122,7 @@ export function useGameSession(chapter: Chapter_Definition, transmissionTextById
     drain(progress.transmissionIds, run, () => { if (progress.reachedEnding) finishEnding(run) })
   }, [chapter, drain, finishEnding])
   const powerOn = useCallback(() => {
-    if (deviceState !== 'off') return
+    if (deviceState !== 'off' && deviceState !== 'ending') return
     const run = ++lifecycle.current
     resetPlayback(); setLastDecision(null); setTransmissions([]); setSessionState(createSession(chapter)); setDeviceState('booting')
     unlock()
@@ -128,6 +135,7 @@ export function useGameSession(chapter: Chapter_Definition, transmissionTextById
       drain(progress.transmissionIds, run, () => { if (progress.reachedEnding) finishEnding(run) })
     })()
   }, [chapter, deviceState, drain, finishEnding, initialiseAudio, resetPlayback, unlock])
+  const replay = useCallback(() => { if (deviceState === 'ending') powerOn() }, [deviceState, powerOn])
   const submitResponse = useCallback((text: string) => {
     if (interactionLocked.current || deviceState !== 'playing' || isPlaying || sessionState.complete) return
     const run = lifecycle.current; const result = classifyAndAdvance(text, sessionState, chapter)
@@ -136,5 +144,5 @@ export function useGameSession(chapter: Chapter_Definition, transmissionTextById
     drain(result.transmissionsToPlay, run, () => progressAutomaticNodes(result.sessionState, run))
   }, [captureDiagnostics, chapter, deviceState, drain, isPlaying, progressAutomaticNodes, sessionState])
   const currentNode = chapter.nodes[sessionState.currentNodeId]
-  return { deviceState, sessionState, isPlaying, interactionLocked: isInteractionLocked, playbackState: isPlaying ? 'playing' : 'idle', currentNode, transmissions, transmissionIds: transmissions.map(({ id }) => id), transmissionText: transmissions.map(({ text }) => text).join('\n'), lastDecision, powerOn, powerOff, submitResponse, radioTuning, setRadioTuning, playRadioSample, resetRadioTuning }
+  return { deviceState, sessionState, isPlaying, interactionLocked: isInteractionLocked, playbackState: isPlaying ? 'playing' : 'idle', currentNode, transmissions, transmissionIds: transmissions.map(({ id }) => id), transmissionText: transmissions.map(({ text }) => text).join('\n'), lastDecision, powerOn, powerOff, replay, submitResponse, radioTuning, setRadioTuning, volume, setVolume, playRadioSample, resetRadioTuning }
 }

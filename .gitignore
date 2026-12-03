@@ -156,3 +156,6 @@ playwright-report/
 
 # Developer-only offline audio comparison output
 audio-compare/
+
+# Local visual-regression captures
+screenshots/
