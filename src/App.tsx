@@ -6,6 +6,8 @@ import { PTTButton } from './ui/components/PTTButton'
 import { RecordingIndicator } from './ui/components/RecordingIndicator'
 import { TextInputFallback } from './ui/components/TextInputFallback'
 import { RadioTuningPanel } from './ui/components/RadioTuningPanel'
+import { VoiceDiagnosticsPanel } from './ui/components/VoiceDiagnosticsPanel'
+import { setVoiceDiagnosticsEnabled } from './speech/voiceDiagnostics'
 import { WalkieTalkie } from './ui/components/WalkieTalkie'
 import { useGameSession } from './ui/hooks/useGameSession'
 import { usePTT } from './ui/hooks/usePTT'
@@ -15,6 +17,7 @@ const HINT_DELAY_MS = 5000
 function initialLocale(): Locale { return new URLSearchParams(window.location.search).get('locale') === 'es-ES' ? 'es-ES' : 'en-US' }
 function App() {
   const diagnosticsEnabled = new URLSearchParams(window.location.search).get('debugVoice') === '1'; const tuningEnabled = new URLSearchParams(window.location.search).get('dev') === '1'
+  setVoiceDiagnosticsEnabled(diagnosticsEnabled)
   const [locale, setLocale] = useState<Locale>(initialLocale); const pack = localePacks[locale]; const chapter = useMemo(() => localizedChapter(locale), [locale])
   const game = useGameSession(chapter, pack.dialogueById, pack.manifest, diagnosticsEnabled); const hal = useMemo(() => new BrowserHAL(null), []); const recognizer = useMemo(() => new SpeechRecognizer(locale), [locale]); const powered = game.deviceState === 'playing'
   const ptt = usePTT({ source: hal, recognizer, enabled: powered, isPlaying: game.isPlaying, onTranscript: game.submitResponse, recoveryNoResponse: pack.ui.noResponse, captureDiagnostics: diagnosticsEnabled })
@@ -50,7 +53,7 @@ function App() {
     </WalkieTalkie>
     {game.deviceState === 'ending' && <section className="ending" aria-live="polite"><h1>Dead Air</h1><h2>{pack.ui.frequency}</h2><button type="button" onClick={game.replay}>{pack.ui.replay}</button><small>{pack.ui.credits}</small></section>}
     {tuningEnabled && <RadioTuningPanel values={game.radioTuning} onChange={game.setRadioTuning} onReset={game.resetRadioTuning} onSample={game.playRadioSample} disabled={!powered} />}
-    {diagnosticsEnabled && <aside aria-label="Voice diagnostics" data-testid="voice-diagnostics"><h2>Voice diagnostics</h2><p>Selected branch{game.lastDecision?.selectedBranch ?? 'null'}</p></aside>}
+    {diagnosticsEnabled && <VoiceDiagnosticsPanel summary={{ currentNodeId: game.sessionState.currentNodeId, pttPhase: ptt.pttPhase, inputMode: ptt.inputMode, speechStatus: ptt.speechStatus, speechError: ptt.speechError, lastTranscript: ptt.lastTranscript, submissionAttempted: ptt.submissionAttempted, classifierResult: game.lastDecision?.classifierResult ?? null, selectedBranch: game.lastDecision?.selectedBranch ?? null, destinationNodeId: game.lastDecision?.destinationNodeId ?? null, interactionLocked: game.interactionLocked, playbackState: game.playbackState }} />}
   </>
 }
 export default App

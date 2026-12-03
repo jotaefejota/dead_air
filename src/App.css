@@ -17,3 +17,13 @@
 .lower-zone .captions { grid-row:3; width:min(620px,100%); max-height:100%; overflow:auto; color:#e5ddd3; font:16px/1.45 Oswald,sans-serif; text-align:center; text-shadow:0 1px 3px #000; }
 .lower-zone .caption-toggle { position:fixed; right:max(16px,env(safe-area-inset-right)); bottom:max(10px,env(safe-area-inset-bottom)); padding:6px 0 6px 10px; }
 @media (max-height:720px) { .walkie-talkie { --lower:190px; }.lower-zone .captions { font-size:13px; line-height:1.22; } .lower-zone { gap:4px; } }
+
+/* Voice diagnostics (?debugVoice=1 only): pinned to the bottom so the PTT button stays reachable, scrollable, selectable. */
+.voice-diagnostics { position:fixed; z-index:30; bottom:max(6px,env(safe-area-inset-bottom)); left:max(6px,env(safe-area-inset-left)); right:max(6px,env(safe-area-inset-right)); max-height:36dvh; display:flex; flex-direction:column; color:#d6ffd9; background:#020b04ee; border:1px solid #1f6b2c; font:11px/1.35 ui-monospace,Menlo,monospace; -webkit-user-select:text; user-select:text; }
+.voice-diagnostics--closed { right:auto; }
+.vd-bar { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 8px; border-bottom:1px solid #1f6b2c; }
+.vd-bar button { margin-left:6px; padding:5px 9px; color:#d6ffd9; background:#0b2a10; border:1px solid #2c8a3c; font:inherit; cursor:pointer; }
+.vd-rows { margin:0; padding:4px 8px; display:grid; grid-template-columns:1fr 1fr; gap:1px 12px; }
+.vd-row { display:flex; justify-content:space-between; gap:6px; min-width:0; }
+.vd-row dt { color:#79c487; } .vd-row dd { margin:0; text-align:right; overflow-wrap:anywhere; }
+.vd-log { flex:1; min-height:70px; margin:0; padding:6px 8px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; border-top:1px solid #1f6b2c; -webkit-overflow-scrolling:touch; }

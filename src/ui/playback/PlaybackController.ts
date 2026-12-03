@@ -1,4 +1,5 @@
 import type { ITransmissionPlayer } from '../../audio/AudioSystem'
+import { logVoice } from '../../speech/voiceDiagnostics'
 
 /** Coordinates a single, cancellable narrative playback sequence. */
 export class PlaybackController {
@@ -27,6 +28,7 @@ export class PlaybackController {
       const transmissionId = pending.shift()
       if (transmissionId === undefined) {
         this.removeListener = null
+        logVoice('narration drained', 'all queued transmissions finished; PTT may unlock')
         onComplete()
         return
       }
@@ -40,10 +42,12 @@ export class PlaybackController {
         if (runId !== this.runId || (completedId !== undefined && completedId !== transmissionId)) return
         player.removeEventListener('playback:complete', onPlaybackComplete)
         this.removeListener = null
+        logVoice('narration complete', transmissionId)
         playNext()
       }
       player.addEventListener('playback:complete', onPlaybackComplete)
       this.removeListener = () => player.removeEventListener('playback:complete', onPlaybackComplete)
+      logVoice('narration enqueue', transmissionId)
       if (!player.enqueue(transmissionId)) {
         player.removeEventListener('playback:complete', onPlaybackComplete)
         this.removeListener = null

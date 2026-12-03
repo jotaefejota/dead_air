@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
+import { logVoice, setVoiceContextProbe } from '../../speech/voiceDiagnostics'
 import { AudioSystem, preloadTransmissions, type ITransmissionPlayer, type TransmissionManifest } from '../../audio/AudioSystem'
 import { createRadioVoiceProfile, DEFAULT_RADIO_TUNING, normalizeRadioTuning, type RadioTuningValues } from '../../audio/radioVoiceProfile'
 import { playRadioDisconnect } from '../../audio/radioDisconnect'
@@ -86,8 +87,10 @@ export function useGameSession(chapter: Chapter_Definition, transmissionTextById
     }
     if (typeof window.AudioContext !== 'function') return Promise.resolve()
     const context = new window.AudioContext(); audioContext.current = context
+    setVoiceContextProbe(() => context.state); logVoice('AudioContext created', `state=${context.state} sampleRate=${context.sampleRate}`)
+    context.addEventListener('statechange', () => logVoice('AudioContext statechange', context.state))
     audioInitialisation.current = (async () => {
-      if (context.state === 'suspended') { try { await context.resume() } catch (error) { console.error('Could not resume audio context.', error) } }
+      if (context.state === 'suspended') { try { await context.resume(); logVoice('AudioContext resumed', `state=${context.state}`) } catch (error) { console.error('Could not resume audio context.', error) } }
       const buffers = await preloadTransmissions(manifest, context)
       const player = new AudioSystem(context, new BrowserHAL(context), buffers, createRadioVoiceProfile(radioTuningRef.current))
       player.setVolume(volume); audioPlayer.current = player
@@ -139,6 +142,7 @@ export function useGameSession(chapter: Chapter_Definition, transmissionTextById
   const submitResponse = useCallback((text: string) => {
     if (interactionLocked.current || deviceState !== 'playing' || isPlaying || sessionState.complete) return
     const run = lifecycle.current; const result = classifyAndAdvance(text, sessionState, chapter)
+    logVoice('engine decision', `input=${JSON.stringify(text)} intent=${result.classifierResult ?? 'null'} branch=${result.selectedBranch ?? '?'} → ${result.destinationNodeId ?? '?'}`)
     if (captureDiagnostics && result.selectedBranch !== undefined && result.destinationNodeId !== undefined) setLastDecision({ classifierResult: result.classifierResult ?? null, selectedBranch: result.selectedBranch, destinationNodeId: result.destinationNodeId })
     setSessionState(result.sessionState)
     drain(result.transmissionsToPlay, run, () => progressAutomaticNodes(result.sessionState, run))

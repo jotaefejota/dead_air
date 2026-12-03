@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { IPTTSource } from '../../hal/types'
 import type { ISpeechRecognizer, SpeechRecognizerEvent } from '../../speech/SpeechRecognizer'
+import { logVoice, markVoicePress } from '../../speech/voiceDiagnostics'
 export type PTTPhase = 'idle' | 'recording' | 'processing'
 export type InputMode = 'ptt' | 'text'
 export type SpeechRecognitionStatus = 'unknown' | 'started' | 'ended' | 'unavailable' | 'permission-denied' | 'error'
@@ -18,7 +19,7 @@ export function usePTT({ source, recognizer, enabled, isPlaying, onTranscript, r
   const [submissionAttempted, setSubmissionAttempted] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const active = useRef(false); const released = useRef(false); const submitted = useRef(false)
-  const pendingTranscript = useRef<string | null>(null); const phase = useRef<PTTPhase>('idle')
+  const pendingTranscript = useRef<string | null>(null); const phase = useRef<PTTPhase>('idle'); const timedOutAt = useRef<number | null>(null)
   const setPhase = (next: PTTPhase) => { phase.current = next; setPTTPhase(next) }
   const clearTimer = () => { if (timer.current) clearTimeout(timer.current); timer.current = null }
   useEffect(() => {
@@ -27,31 +28,40 @@ export function usePTT({ source, recognizer, enabled, isPlaying, onTranscript, r
       if (!active.current || !released.current || submitted.current || transcript === null) return
       clearTimer(); submitted.current = true; active.current = false; setPhase('idle')
       if (captureDiagnostics) setSubmissionAttempted(true)
+      logVoice('transcript submitted to narrative engine', JSON.stringify(transcript))
       onTranscript(transcript)
     }
     const onPressed = () => {
-      if (!enabled || isPlaying || inputMode === 'text' || active.current) return
-      clearTimer(); active.current = true; released.current = false; submitted.current = false; pendingTranscript.current = null
+      if (!enabled || isPlaying || inputMode === 'text' || active.current) { markVoicePress(); logVoice('PTT pressed (ignored)', `enabled=${enabled} playing=${isPlaying} inputMode=${inputMode} alreadyActive=${active.current}`); return }
+      markVoicePress(); logVoice('PTT pressed', `inputMode=${inputMode}`)
+      clearTimer(); timedOutAt.current = null; active.current = true; released.current = false; submitted.current = false; pendingTranscript.current = null
       setRecoveryMessage(null); if (captureDiagnostics) { setSubmissionAttempted(false); setSpeechError(null) }
       setPhase('recording'); recognizer.start()
     }
     const onReleased = () => {
-      if (!active.current || phase.current !== 'recording') return
+      if (!active.current || phase.current !== 'recording') { logVoice('PTT released (ignored)', `active=${active.current} phase=${phase.current}`); return }
+      logVoice('PTT released', `transcript already buffered=${pendingTranscript.current !== null}`)
       released.current = true; setPhase('processing'); recognizer.stop(); finishWithTranscript()
       if (!submitted.current) timer.current = setTimeout(() => {
         if (!active.current || submitted.current) return
+        timedOutAt.current = performance.now(); logVoice('TIMEOUT', 'no transcript 3000 ms after release; recovery message shown, narrative unchanged')
         active.current = false; setPhase('idle'); setRecoveryMessage(recoveryNoResponse)
       }, 3000)
     }
     const onRecognizerEvent = (event: SpeechRecognizerEvent) => {
       if (event.type === 'status') { if (captureDiagnostics) setSpeechStatus(event.status); return }
       if (event.type === 'transcript') {
-        if (!active.current || submitted.current) return
+        if (!active.current || submitted.current) {
+          const late = timedOutAt.current === null ? '' : ` — arrived ${((performance.now() - timedOutAt.current) / 1000).toFixed(2)} s AFTER the 3 s timeout fired`
+          logVoice('transcript IGNORED', `${submitted.current ? 'already submitted' : 'no active PTT interaction'}${late}: ${JSON.stringify(event.text)}`); return
+        }
+        if (!released.current) logVoice('transcript buffered', 'arrived before PTT release; will submit on release')
         pendingTranscript.current = event.text
         if (captureDiagnostics) setLastTranscript(event.text)
         finishWithTranscript(); return
       }
-      if (!active.current) return
+      if (!active.current) { logVoice('recognizer event ignored', `${event.type} with no active PTT interaction`); return }
+      logVoice('recognizer failure → typed fallback', event.type === 'error' ? event.error : event.type)
       clearTimer(); active.current = false; setPhase('idle')
       if (captureDiagnostics) { setSpeechStatus(event.type); setSpeechError(event.type === 'error' ? event.error : event.type) }
       setInputMode('text')
