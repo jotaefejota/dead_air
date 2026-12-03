@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import type { IPTTSource } from '../../hal/types'
 import type { ISpeechRecognizer, SpeechRecognizerEvent } from '../../speech/SpeechRecognizer'
 import { logVoice, markVoicePress } from '../../speech/voiceDiagnostics'
+/** Errors that mean "nothing was heard this time", not "speech is broken": PTT stays enabled so the player can retry. */
+const RETRYABLE_ERRORS: ReadonlySet<string> = new Set(['no-speech', 'aborted'])
+/** After onend with no result, wait briefly in case a late result is still delivered, then free PTT. */
+const END_WITHOUT_RESULT_GRACE_MS = 400
 export type PTTPhase = 'idle' | 'recording' | 'processing'
 export type InputMode = 'ptt' | 'text'
 export type SpeechRecognitionStatus = 'unknown' | 'started' | 'ended' | 'unavailable' | 'permission-denied' | 'error'
@@ -23,6 +27,11 @@ export function usePTT({ source, recognizer, enabled, isPlaying, onTranscript, r
   const setPhase = (next: PTTPhase) => { phase.current = next; setPTTPhase(next) }
   const clearTimer = () => { if (timer.current) clearTimeout(timer.current); timer.current = null }
   useEffect(() => {
+    /** The attempt produced nothing. Frees PTT immediately and opens the typed fallback, without disabling voice. */
+    const endWithoutResponse = (reason: string) => {
+      clearTimer(); logVoice('no response; PTT stays enabled for a retry', reason)
+      active.current = false; setPhase('idle'); setRecoveryMessage(recoveryNoResponse)
+    }
     const finishWithTranscript = () => {
       const transcript = pendingTranscript.current
       if (!active.current || !released.current || submitted.current || transcript === null) return
@@ -49,7 +58,14 @@ export function usePTT({ source, recognizer, enabled, isPlaying, onTranscript, r
       }, 3000)
     }
     const onRecognizerEvent = (event: SpeechRecognizerEvent) => {
-      if (event.type === 'status') { if (captureDiagnostics) setSpeechStatus(event.status); return }
+      if (event.type === 'status') {
+        if (captureDiagnostics) setSpeechStatus(event.status)
+        // The browser says recognition is over and nothing arrived. Do not leave PTT locked until the 3 s backstop.
+        if (event.status === 'ended' && active.current && released.current && !submitted.current && pendingTranscript.current === null) {
+          clearTimer(); timer.current = setTimeout(() => { if (active.current && !submitted.current && pendingTranscript.current === null) endWithoutResponse('onend arrived with no result') }, END_WITHOUT_RESULT_GRACE_MS)
+        }
+        return
+      }
       if (event.type === 'transcript') {
         if (!active.current || submitted.current) {
           const late = timedOutAt.current === null ? '' : ` — arrived ${((performance.now() - timedOutAt.current) / 1000).toFixed(2)} s AFTER the 3 s timeout fired`
@@ -61,6 +77,10 @@ export function usePTT({ source, recognizer, enabled, isPlaying, onTranscript, r
         finishWithTranscript(); return
       }
       if (!active.current) { logVoice('recognizer event ignored', `${event.type} with no active PTT interaction`); return }
+      if (event.type === 'error' && RETRYABLE_ERRORS.has(event.error)) {
+        if (captureDiagnostics) { setSpeechStatus('error'); setSpeechError(event.error) }
+        endWithoutResponse(`retryable error: ${event.error}`); return
+      }
       logVoice('recognizer failure → typed fallback', event.type === 'error' ? event.error : event.type)
       clearTimer(); active.current = false; setPhase('idle')
       if (captureDiagnostics) { setSpeechStatus(event.type); setSpeechError(event.type === 'error' ? event.error : event.type) }

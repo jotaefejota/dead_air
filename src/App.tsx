@@ -45,7 +45,7 @@ function App() {
       {game.deviceState === 'off' && showHint && <p className="turn-on-hint">{pack.ui.turnOnHint}</p>}
       {firstChoice && (guideReady || ptt.pttPhase !== 'idle') && <p className="ptt-guidance">{ptt.pttPhase === 'recording' ? pack.ui.releaseToSend : pack.ui.pttGuidance}</p>}
       {typeLinkReady && !textAvailable && <button type="button" className="type-instead" onClick={() => setTextOpen(true)}>{pack.ui.typeInstead}</button>}
-      {textAvailable && <TextInputFallback isPlaying={game.isPlaying} sessionComplete={game.sessionState.complete} disabled={!powered} submitResponse={game.submitResponse} onActivate={ptt.clearRecoveryMessage} label={pack.ui.response} submitLabel={pack.ui.transmit} />}
+      {textAvailable && <TextInputFallback isPlaying={game.isPlaying} sessionComplete={game.sessionState.complete} disabled={!powered} submitResponse={game.submitResponse} onActivate={() => { setTextOpen(true); ptt.clearRecoveryMessage() }} label={pack.ui.response} submitLabel={pack.ui.transmit} />}
       <button className="caption-toggle" type="button" aria-pressed={captionsVisible} onClick={() => setCaptionsVisible(value => !value)}>{pack.ui.captions}</button>
     </>}>
       <RecordingIndicator pttPhase={ptt.pttPhase} />

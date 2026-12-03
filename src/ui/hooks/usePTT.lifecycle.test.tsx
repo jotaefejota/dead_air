@@ -11,7 +11,7 @@ type Handler = ((event?: unknown) => void) | null
 class FakeRecognition {
   static instances: FakeRecognition[] = []; static startError: Error | null = null
   lang = ''; interimResults = true; continuous = true
-  onstart: Handler = null; onresult: Handler = null; onerror: Handler = null; onend: Handler = null
+  onstart: Handler = null; onaudiostart: Handler = null; onresult: Handler = null; onerror: Handler = null; onend: Handler = null
   start = vi.fn(() => { if (FakeRecognition.startError) throw FakeRecognition.startError }); stop = vi.fn(); abort = vi.fn()
   constructor() { FakeRecognition.instances.push(this) }
 }
@@ -65,5 +65,49 @@ describe('usePTT with the real SpeechRecognizer', () => {
   it('does not start recognition while narration plays, and logs why', () => {
     setVoiceDiagnosticsEnabled(true); const { source } = mount({ isPlaying: true }); act(() => source.press())
     expect(FakeRecognition.instances).toHaveLength(0); expect(getVoiceLog().find(({ label }) => label === 'PTT pressed (ignored)')?.detail).toContain('playing=true')
+  })
+})
+
+describe('usePTT retry behaviour (iOS Safari log, build ab0e836)', () => {
+  const recovery = 'No se ha detectado respuesta'
+  it('replays the logged first press: onend with no result frees PTT in ~0.4 s, not after the 3 s timeout', () => {
+    vi.useFakeTimers(); const { source, instance } = mount(); const first = () => instance()
+    act(() => source.press()); act(() => source.release())          // permission prompt swallowed the hold: start(), stop()
+    act(() => first().onend?.())                                    // onend, no onstart, no result
+    expect(state()).toContain('processing'); act(() => vi.advanceTimersByTime(300)); expect(state()).toContain('processing')
+    act(() => vi.advanceTimersByTime(150)); expect(state()).toContain('idle|ptt|'); expect(state()).toContain(recovery)
+    act(() => source.press()); expect(FakeRecognition.instances).toHaveLength(2)   // previously ignored with alreadyActive=true
+  })
+  it('replays the logged second press: an "aborted / No speech detected" error keeps voice enabled', () => {
+    vi.useFakeTimers(); setVoiceDiagnosticsEnabled(true); const { source, instance } = mount()
+    act(() => source.press()); const session = instance(); act(() => { session.onstart?.(); session.onaudiostart?.() })
+    act(() => source.release()); act(() => { session.onerror?.({ error: 'aborted', message: 'No speech detected' }); session.onend?.() })
+    expect(state()).toBe(`idle|ptt|${recovery}. Inténtalo de nuevo o cambia al modo texto.`)   // typed fallback opens, PTT is not disabled
+    expect(getVoiceLog().some(({ label }) => label === 'no response; PTT stays enabled for a retry')).toBe(true)
+    act(() => source.press()); expect(FakeRecognition.instances).toHaveLength(2); expect(state()).toContain('recording')
+    expect(getVoiceLog().filter(({ label }) => label === 'PTT pressed (ignored)')).toHaveLength(0)
+  })
+  it.each(['no-speech', 'aborted'])('keeps PTT usable after a "%s" error', (error) => {
+    const { source, instance } = mount(); act(() => source.press()); act(() => instance().onerror?.({ error }))
+    expect(state()).toContain('idle|ptt|'); for (let attempt = 2; attempt <= 4; attempt += 1) { act(() => { source.press(); source.release(); instance().onerror?.({ error }) }); expect(FakeRecognition.instances).toHaveLength(attempt) }
+  })
+  it('ends an attempt cleanly if "no speech" fires while the button is still held', () => {
+    const { source, instance } = mount(); act(() => source.press()); act(() => instance().onerror?.({ error: 'no-speech' }))
+    expect(state()).toContain('idle|ptt|'); act(() => source.release()); expect(state()).toContain('idle|ptt|'); expect(instance().stop).not.toHaveBeenCalled()
+  })
+  it('still accepts a result delivered just after onend (within the grace period) and only submits once', () => {
+    vi.useFakeTimers(); const { source, onTranscript, instance } = mount(); act(() => source.press()); act(() => source.release())
+    act(() => instance().onend?.()); act(() => vi.advanceTimersByTime(250)); act(() => instance().onresult?.({ results: [[{ transcript: 'late but fine' }]] }))
+    act(() => vi.advanceTimersByTime(5000)); expect(onTranscript).toHaveBeenCalledTimes(1); expect(onTranscript).toHaveBeenCalledWith('late but fine')
+  })
+  it('keeps the 3 s timeout as a backstop when the browser never fires onend', () => {
+    vi.useFakeTimers(); setVoiceDiagnosticsEnabled(true); const { source } = mount(); act(() => source.press()); act(() => source.release())
+    act(() => vi.advanceTimersByTime(2900)); expect(state()).toContain('processing'); act(() => vi.advanceTimersByTime(200))
+    expect(state()).toContain(recovery); expect(getVoiceLog().some(({ label }) => label === 'TIMEOUT')).toBe(true)
+  })
+  it('still switches to typed-only mode for hard failures', () => {
+    for (const error of ['service-not-allowed', 'audio-capture', 'network']) {
+      const { source, instance } = mount(); act(() => source.press()); act(() => instance().onerror?.({ error })); expect(state()).toBe('idle|text|'); act(() => root?.unmount()); container?.remove()
+    }
   })
 })

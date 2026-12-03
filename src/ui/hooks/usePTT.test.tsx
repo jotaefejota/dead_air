@@ -71,7 +71,7 @@ describe('usePTT', () => {
 
   it.each<SpeechRecognizerEvent>([
     { type: 'error', error: 'network' },
-    { type: 'error', error: 'no-speech' },
+    { type: 'error', error: 'service-not-allowed' },
     { type: 'permission-denied' },
     { type: 'unavailable' },
   ])('falls back to text mode after %o', (event) => {
